@@ -113,87 +113,54 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
     <div class="wx-muted wx-updated" id="updated"></div>
   </header>
 
-  <section id="obs-day">
-    <h2 class="wx-h2">Día operacional</h2>
-    <p class="wx-muted" style="margin: 0 0 10px">Desde <span data-v="obsday.start" data-fmt="time">—</span> hasta la última lectura. El día operacional va de 08:00 a 07:59, hora de Chile.</p>
-    <div class="wx-tiles">
-      <div class="wx-card wx-tile wx-tile-wide">
-        <div class="wx-label">Temperatura: actual y máx./mín. del día operacional</div>
-        <div class="wx-tbars" data-tbars="obsday"></div>
-      </div>
-      <div class="wx-card wx-tile">
-        <div class="wx-label">Viento actual</div>
-        <div class="wx-compass" data-compass="1"></div>
-        <div class="wx-sub" style="text-align:center">Del <span data-v="latest.dir_compass" data-fmt="text">—</span>, ráfaga <span data-v="latest.wind_gust_kmh" data-fmt="1">—</span> km/h, <span data-v="latest.time_local" data-fmt="hm">—</span></div>
-      </div>
-      <div class="wx-card wx-tile">
-        <div class="wx-label">Ráfaga máxima</div>
-        <div class="wx-compass" data-gustcompass="obsday"></div>
-        <div class="wx-sub" style="text-align:center">Del <span data-v="obsday.gust_max_dir" data-fmt="text">—</span> a las <span data-v="obsday.gust_max_time" data-fmt="hm">—</span></div>
-      </div>
-      <div class="wx-card wx-tile">
-        <div class="wx-label">Precipitación</div>
-        <div class="wx-onebar" data-onebar="obsday"></div>
-        <div class="wx-sub"><span data-v="obsday.readings" data-fmt="0">—</span> lecturas desde las 08:00</div>
-      </div>
-      <div class="wx-card wx-tile">
-        <div class="wx-label">Humedad relativa actual</div>
-        <div data-gauge="obsday"></div>
-        <div class="wx-sub" style="text-align:center">Desde las 08:00: <span data-v="obsday.rh_min" data-fmt="0">—</span> a <span data-v="obsday.rh_max" data-fmt="0">—</span> %, media <span data-v="obsday.rh_mean" data-fmt="0">—</span> %</div>
-      </div>
-      <div class="wx-card wx-tile">
-        <div class="wx-label">Presión actual</div>
-        <div class="wx-baro" data-baro="obsday"></div>
-        <div class="wx-sub" style="text-align:center">Desde las 08:00: <span data-v="obsday.pressure_min" data-fmt="1">—</span> a <span data-v="obsday.pressure_max" data-fmt="1">—</span> mb</div>
-      </div>
-    </div>
-  </section>
-
   <section id="range" class="wx-card">
+    <h2 class="wx-h2">Día operacional</h2>
     <div class="wx-controls">
-      <div class="wx-presets" role="group" aria-label="Rango de tiempo">
-        <button type="button" class="wx-btn" data-preset="12h">12 horas</button>
-        <button type="button" class="wx-btn" data-preset="24h">24 horas</button>
-        <button type="button" class="wx-btn" data-preset="72h">72 horas</button>
-        <button type="button" class="wx-btn" data-preset="7d">7 días</button>
-        <button type="button" class="wx-btn" data-preset="season">Temporada a la fecha</button>
-        <button type="button" class="wx-btn" data-preset="obsprev">Día operacional anterior</button>
+      <div class="wx-presets" role="group" aria-label="Días operacionales">
+        <button type="button" class="wx-btn" data-preset="day0">Día operacional</button>
+        <button type="button" class="wx-btn" data-preset="day2">2 días operacionales</button>
+        <button type="button" class="wx-btn" data-preset="h72">72 horas</button>
       </div>
-      <label class="wx-field">Inicio<input type="datetime-local" class="wx-input wx-range-input" data-which="main" data-end="from" aria-label="Inicio del rango"></label>
-      <label class="wx-field">Fin<input type="datetime-local" class="wx-input wx-range-input" data-which="main" data-end="to" aria-label="Fin del rango"></label>
+      <label class="wx-field">Desde<input type="date" class="wx-input wx-date-input" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
+      <label class="wx-field">Hasta<input type="date" class="wx-input wx-date-input" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
     </div>
-    <p class="wx-range-note wx-muted">Mostrando <span data-v="ranges.main.from" data-fmt="time">—</span> a <span data-v="ranges.main.to" data-fmt="time">—</span>: <span data-v="totals.readings" data-fmt="0">—</span> lecturas. Los gráficos, la rosa de vientos, los totales y la tabla siguen este rango.</p>
+    <div class="wx-rose-nav" id="day-nav">
+      <button type="button" class="wx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
+      <div class="wx-rose-when"><b data-v="ranges.main.from" data-fmt="time">—</b> a <b data-v="ranges.main.to" data-fmt="time">—</b>: <span data-v="totals.readings" data-fmt="0">—</span> lecturas</div>
+      <button type="button" class="wx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
+    </div>
+    <p class="wx-range-note wx-muted">El día operacional va de 08:00 a 07:59, hora de Chile. Las tarjetas, los gráficos, la rosa de vientos y la tabla muestran el período elegido; las flechas lo mueven hacia atrás o adelante.</p>
   </section>
 
   <section id="totals" class="wx-tiles">
     <div class="wx-card wx-tile wx-tile-wide">
-      <div class="wx-label">Temperatura del rango: máx., media y mín.</div>
-      <div class="wx-tbars" data-tbars="totals"></div>
+      <div class="wx-label">Temperatura: última lectura, máx. y mín.</div>
+      <div class="wx-tbars" data-tbars="day"></div>
     </div>
     <div class="wx-card wx-tile">
-      <div class="wx-label">Viento promedio del rango</div>
-      <div class="wx-compass" data-compass="totals"></div>
-      <div class="wx-sub" style="text-align:center">Predominante del <span data-v="totals.prevailing_dir" data-fmt="text">—</span></div>
+      <div class="wx-label">Viento, última lectura</div>
+      <div class="wx-compass" data-compass="day"></div>
+      <div class="wx-sub" style="text-align:center">Del <span data-v="daylast.dir_compass" data-fmt="text">—</span>, ráfaga <span data-v="daylast.wind_gust_kmh" data-fmt="1">—</span> km/h, <span data-v="daylast.time_local" data-fmt="time">—</span>. Predominante del <span data-v="totals.prevailing_dir" data-fmt="text">—</span></div>
     </div>
     <div class="wx-card wx-tile">
-      <div class="wx-label">Ráfaga máxima del rango</div>
+      <div class="wx-label">Ráfaga máxima</div>
       <div class="wx-compass" data-gustcompass="totals"></div>
       <div class="wx-sub" style="text-align:center">Del <span data-v="totals.gust_max_dir" data-fmt="text">—</span>, <span data-v="totals.gust_max_time" data-fmt="time">—</span></div>
     </div>
     <div class="wx-card wx-tile">
-      <div class="wx-label">Precipitación del rango</div>
+      <div class="wx-label">Precipitación</div>
       <div class="wx-onebar" data-onebar="totals"></div>
       <div class="wx-sub"><span data-v="totals.precip_doubtful_mm" data-fmt="1">—</span> mm marcados como dudosos</div>
     </div>
     <div class="wx-card wx-tile">
-      <div class="wx-label">Humedad relativa del rango</div>
-      <div data-gauge="totals"></div>
-      <div class="wx-sub" style="text-align:center">Aguja: media. Rango <span data-v="totals.rh_min" data-fmt="0">—</span> a <span data-v="totals.rh_max" data-fmt="0">—</span> %</div>
+      <div class="wx-label">Humedad relativa, última lectura</div>
+      <div data-gauge="day"></div>
+      <div class="wx-sub" style="text-align:center"><span data-v="totals.rh_min" data-fmt="0">—</span> a <span data-v="totals.rh_max" data-fmt="0">—</span> %, media <span data-v="totals.rh_mean" data-fmt="0">—</span> %</div>
     </div>
     <div class="wx-card wx-tile">
-      <div class="wx-label">Presión del rango</div>
-      <div class="wx-baro" data-baro="totals"></div>
-      <div class="wx-sub" style="text-align:center">Aguja: media. <span data-v="totals.pressure_min" data-fmt="1">—</span> a <span data-v="totals.pressure_max" data-fmt="1">—</span> mb, cambio <span data-v="totals.pressure_change" data-fmt="signed">—</span> mb</div>
+      <div class="wx-label">Presión, última lectura</div>
+      <div class="wx-baro" data-baro="day"></div>
+      <div class="wx-sub" style="text-align:center"><span data-v="totals.pressure_min" data-fmt="1">—</span> a <span data-v="totals.pressure_max" data-fmt="1">—</span> mb, cambio <span data-v="totals.pressure_change" data-fmt="signed">—</span> mb</div>
     </div>
   </section>
 
@@ -211,26 +178,11 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
       <div class="wx-card" id="rose-main">
         <div class="wx-rose-head">
           <div>
-            <h3 class="wx-h3">Rango seleccionado</h3>
+            <h3 class="wx-h3">Período elegido</h3>
             <div class="wx-muted"><span data-v="rwindow.from" data-fmt="time">—</span> a <span data-v="rwindow.to" data-fmt="time">—</span>, calma <span data-v="roseStats.main" data-fmt="0">—</span> %</div>
           </div>
         </div>
         <div class="wx-rose" data-rose="main"></div>
-      </div>
-      <div class="wx-card" id="rose-period">
-        <div class="wx-presets" role="group" aria-label="Período de la rosa del rango seleccionado">
-          <button type="button" class="wx-btn" data-rlen="all">Todo el rango</button>
-          <button type="button" class="wx-btn" data-rlen="obs">Día operacional</button>
-          <button type="button" class="wx-btn" data-rlen="72">72 horas</button>
-          <button type="button" class="wx-btn" data-rlen="24">24 horas</button>
-          <button type="button" class="wx-btn" data-rlen="12">12 horas</button>
-          <button type="button" class="wx-btn" data-rlen="6">6 horas</button>
-        </div>
-        <div class="wx-rose-nav">
-          <button type="button" class="wx-arrow" data-rstep="-1" aria-label="Período anterior de la rosa">◀</button>
-          <div class="wx-rose-when">Rosa: <b data-v="rwindow.from" data-fmt="time">—</b> a <b data-v="rwindow.to" data-fmt="time">—</b></div>
-          <button type="button" class="wx-arrow" data-rstep="1" aria-label="Período siguiente de la rosa">▶</button>
-        </div>
       </div>
     </div>
     <div class="wx-legend" aria-label="Rangos de velocidad del viento">
@@ -250,14 +202,9 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
       <div class="wx-card"><h3 class="wx-h3">Precipitación por hora (mm)</h3><div class="wx-chart" data-chart="precip"></div></div>
       <div class="wx-card"><h3 class="wx-h3">Presión (mb)</h3><div class="wx-chart" data-chart="pressure"></div></div>
     </div>
-    <div class="wx-card wx-slider-card">
-      <div class="wx-muted">Los gráficos muestran 12 horas: <b data-v="chartWindow.from" data-fmt="time">—</b> a <b data-v="chartWindow.to" data-fmt="time">—</b>. Deslice para recorrer el rango seleccionado.</div>
-      <input type="range" class="wx-slider" id="slider" min="0" max="0" step="1" value="0" aria-label="Mover la ventana de 12 horas de los gráficos dentro del rango seleccionado">
-      <div class="wx-slider-ends wx-muted"><span data-v="ranges.main.from" data-fmt="time">—</span><span data-v="ranges.main.to" data-fmt="time">—</span></div>
-    </div>
     <div class="wx-card" style="margin-top: 14px">
-      <h3 class="wx-h3">Precipitación por día operacional, rango seleccionado (mm)</h3>
-      <div class="wx-muted" style="margin-bottom: 6px">Cada barra es un día operacional, de 08:00 a 07:59 del día siguiente, hora de Chile, con la fecha en que comienza. Los días que quedan solo en parte dentro del rango cuentan solo esa parte.</div>
+      <h3 class="wx-h3">Precipitación por día operacional (mm)</h3>
+      <div class="wx-muted" style="margin-bottom: 6px">Cada barra es un día operacional, de 08:00 a 07:59 del día siguiente, hora de Chile, con la fecha en que comienza.</div>
       <div class="wx-chart" data-chart="precip_day"></div>
     </div>
   </section>
@@ -287,7 +234,8 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
       <li>La velocidad del viento es el promedio de cada registro de 15 minutos; la ráfaga es la máxima del registro y la dirección es la predominante del registro. Calma significa menos de 1 km/h.</li>
       <li>La precipitación de cada lectura es la lluvia que la estación registró en ese período de 15 minutos. El pluviómetro Davis no es calefaccionado, así que la nieve se registra con atraso, cuando se derrite en el embudo. Las lecturas marcadas como "dudosa" se incluyen en el total y además se muestran por separado.</li>
       <li>Los gráficos y las rosas de vientos usan los registros de 15 minutos de la estación. La tabla muestra cada lectura individual.</li>
-      <li>Los gráficos siempre muestran una ventana de 12 horas; con un rango más largo, el deslizador mueve esa ventana. Los totales y la tabla cubren todo el rango; la rosa del rango seleccionado cubre el período elegido en su barra (todo el rango si no se cambia). Las horas son hora local de Chile. "Día operacional anterior" es el último día operacional completo, de 08:00 de ayer a 07:59 de hoy.</li>
+      <li>"Día operacional" y "2 días operacionales" muestran días operacionales completos, de 08:00 a 07:59, hora de Chile; "72 horas" muestra las últimas 72 horas hasta ahora; las flechas mueven esos períodos hacia atrás o adelante. Las fechas "Desde" y "Hasta" eligen días completos de 00:00 a 23:59. Las tarjetas, los gráficos y la rosa de vientos muestran el período elegido.</li>
+      <li>La tabla de lecturas y la descarga CSV usan días calendario completos, de 00:00 a 23:59, como los datos estándar de una estación meteorológica: muestran cada día que toca el período elegido, empezando a medianoche y con la hora más temprana arriba.</li>
     </ul>
   </details>
 </div>
@@ -395,8 +343,31 @@ const fromConsole = (values) => {
 };
 
 // ---------- State and calculations ----------
-const S = { raw: null, at: null, tableLimit: 300, params: { preset: '12h', from: '', to: '', cpreset: 'none', cfrom: '', cto: '', rosefield: 'avg', win_end: null } };
+const S = { raw: null, at: null, tableLimit: 300, params: { preset: 'day0', off: 0, dfrom: '', dto: '', cpreset: 'none', rosefield: 'avg' } };
 const D = {};
+
+// Chosen period: the operational day (08:00 to 07:59), the last 2 operational days, the last 72 hours
+// (stepped with the arrows), or custom dates from 00:00 of the first day to 23:59 of the last.
+function opRange(readings, p) {
+  const Dms = 86400e3, Oms = 8 * 3600e3, off = Math.max(0, +p.off || 0);
+  const start = (ms) => Math.floor((ms - Oms) / Dms) * Dms + Oms;
+  const nowMs = wx.toMs(wx.nowLocal()), cur = start(nowMs);
+  const firstMs = readings.length ? wx.toMs(readings[0].time_local) : nowMs, first = start(firstMs);
+  const preset = ['day0', 'day2', 'h72', 'custom'].includes(p.preset) ? p.preset : 'day0';
+  if (preset === 'custom' && p.dfrom && p.dto) {
+    const [d1, d2] = p.dfrom <= p.dto ? [p.dfrom, p.dto] : [p.dto, p.dfrom];
+    const a = wx.toMs(d1 + ' 00:00'), b = wx.toMs(d2 + ' 00:00') + Dms - 60e3;
+    return { preset, from: wx.fromMs(a), to: wx.fromMs(Math.min(b, nowMs)), chart_to: wx.fromMs(b), prev: false, next: false };
+  }
+  if (preset === 'h72') {
+    const Hms = 72 * 3600e3, b = Math.max(firstMs + Hms, nowMs - off * Hms), a = b - Hms;
+    return { preset, from: wx.fromMs(a), to: wx.fromMs(b), chart_to: wx.fromMs(b), prev: a > firstMs, next: b < nowMs };
+  }
+  const n = preset === 'day2' ? 2 : 1;
+  const last = Math.min(cur, Math.max(first + (n - 1) * Dms, cur - off * n * Dms));
+  const a = last - (n - 1) * Dms, b = last + Dms - 60e3;
+  return { preset, from: wx.fromMs(a), to: wx.fromMs(Math.min(b, nowMs)), chart_to: wx.fromMs(b), prev: a > first, next: last < cur };
+}
 
 function compute() {
   const p = S.params;
@@ -441,12 +412,15 @@ function compute() {
   }
 
   const first = readings.length ? readings[0].time_local : null;
-  const main = wx.range(p.preset, p.from, p.to, first);
-  const cmp = wx.range(p.cpreset, p.cfrom, p.cto, first);
+  const main = opRange(readings, p);
+  const cmp = { from: main.from, to: main.to };
   D.ranges = { main, cmp };
   const inRange = (r, x) => x.time_local >= r.from && x.time_local <= r.to;
   const sel = readings.filter((x) => inRange(main, x));
   D.sel = sel;
+  D.daylast = sel.length ? sel[sel.length - 1] : {};
+  // The readings table uses whole calendar days (00:00 to 23:59) touched by the chosen period.
+  { const ta = main.from.slice(0, 10) + ' 00:00', tb = main.to.slice(0, 10) + ' 23:59'; D.tableRows = readings.filter((x) => x.time_local >= ta && x.time_local <= tb); }
 
   // Totals (every reading)
   const vals = (a, k) => a.map((r) => r[k]).filter((v) => v != null);
@@ -502,12 +476,8 @@ function compute() {
   });
   const bins = histRows.concat(liveRows).sort((x, y) => (x.time_local < y.time_local ? -1 : x.time_local > y.time_local ? 1 : 0));
 
-  // 12-hour window
-  const W = 12 * 3600e3, a = wx.toMs(main.from), b = wx.toMs(main.to);
-  let end = wx.toMs(p.win_end || '');
-  if (isNaN(end) || end > b) end = b;
-  if (end < a + W) end = Math.min(b, a + W);
-  D.chartWindow = { from: wx.fromMs(Math.max(a, end - W)), to: wx.fromMs(end) };
+  // The charts show the whole chosen period (full operational days).
+  D.chartWindow = { from: main.from, to: main.chart_to };
   const cw = D.chartWindow;
   D.chartRows = bins.filter((x) => x.period_end > cw.from && x.time_local <= cw.to);
 
@@ -526,17 +496,8 @@ function compute() {
 
   // Wind roses
   const inBins = (r) => bins.filter((x) => x.period_end > r.from && x.time_local <= r.to);
-  // The main rose covers the period chosen on its bar: the whole range, an obs day (08:00–07:59) or a number of hours, stepped with the arrows.
-  const rl = p.rlen || 'all', RL = (rl === 'obs' ? 24 : +rl > 0 ? +rl : 0) * 3600e3, ra = wx.toMs(main.from), rb = wx.toMs(main.to);
-  if (!RL) D.rwindow = { rlen: 'all', from: main.from, to: main.to, start: main.from, prev: false, next: false };
-  else {
-    const s0 = rl === 'obs' ? Math.floor((rb - 8 * 3600e3) / 86400e3) * 86400e3 + 8 * 3600e3 : rb - RL + 60e3;
-    const kmax = Math.max(0, Math.ceil((s0 + RL - ra) / RL) - 1), sMin = s0 - kmax * RL;
-    let s = wx.toMs(p.rwin || '');
-    if (isNaN(s)) s = s0;
-    s = Math.min(s0, Math.max(sMin, s0 - Math.round((s0 - s) / RL) * RL));
-    D.rwindow = { rlen: rl, from: wx.fromMs(Math.max(ra, s)), to: wx.fromMs(Math.min(rb, s + RL - 60e3)), start: wx.fromMs(s), prev: s > sMin, next: s < s0 };
-  }
+  // The rose covers the same chosen period as the rest of the page.
+  D.rwindow = { from: main.from, to: main.to };
   D.rose = wx.rose(inBins(D.rwindow), p.rosefield);
   D.roseCmp = p.cpreset === 'none' ? [] : wx.rose(inBins(cmp), p.rosefield);
   const calm = (rows) => { const c = rows.find((x) => x.sector === 'Calm'); return c ? c.pct : null; };
@@ -614,13 +575,13 @@ function wxDayStrip(svg, H, W, ml, mr, segs) {
     if (xb - xa >= 54) g.append('text').attr('x', (xa + xb) / 2).attr('y', H - 5).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', 'var(--fg)')
       .text(`${String(dt.getUTCDate()).padStart(2, '0')} de ${wx.MONTHS[dt.getUTCMonth()]}`);
   });
-  const r = D.ranges.main, WIN = 12 * 3600e3, STEP = 6 * 3600e3, ra = wx.toMs(r.from), rb = wx.toMs(r.to), end = wx.toMs(D.chartWindow.to);
-  [[-1, ml, '◀', end - WIN > ra], [1, W - mr - 20, '▶', end < rb]].forEach(([dir, ax, sym, can]) => {
+  const r = D.ranges.main;
+  [[-1, ml, '◀', r.prev], [1, W - mr - 20, '▶', r.next]].forEach(([dir, ax, sym, can]) => {
     const b = g.append('g').style('cursor', can ? 'pointer' : 'default').style('opacity', can ? 1 : 0.3)
-      .attr('role', 'button').attr('aria-label', dir < 0 ? 'Ventana 6 horas antes' : 'Ventana 6 horas después');
+      .attr('role', 'button').attr('aria-label', dir < 0 ? 'Período anterior' : 'Período siguiente');
     b.append('rect').attr('x', ax).attr('y', H - 17).attr('width', 20).attr('height', 16).attr('rx', 3).style('fill', '#2f74c0');
     b.append('text').attr('x', ax + 10).attr('y', H - 5).attr('text-anchor', 'middle').style('fill', '#fff').style('font-size', '10px').text(sym);
-    if (can) b.on('click', () => { const ne = Math.max(ra + WIN, Math.min(rb, end + dir * STEP)); setParams({ win_end: ne >= rb ? null : wx.fromMs(ne) }); });
+    if (can) b.on('click', () => setParams({ off: Math.max(0, (+S.params.off || 0) - dir) }));
   });
 }
 
@@ -767,7 +728,7 @@ function drawTable() {
   const cols = [['time_local','text'],['temp_c','1'],['dew_point_c','1'],['wind_chill_c','1'],['rh_pct','0'],['pressure_hpa','1'],['wind_avg_kmh','1'],['wind_gust_kmh','1'],['wind_dir_deg','1'],['dir_compass','text'],['precip_mm','2'],['precip_quality','text'],['source','text'],['note','text']];
   const frag = document.createDocumentFragment();
   let day = null;
-  D.sel.slice().reverse().slice(0, S.tableLimit).forEach((r) => {
+  D.tableRows.slice(0, S.tableLimit).forEach((r) => {
     // Standard station data: a date row at each calendar day (midnight to midnight).
     const d = String(r.time_local).slice(0, 10);
     if (d !== day) { day = d; const hr = document.createElement('tr'); hr.className = 'wx-day'; const td0 = document.createElement('td'); td0.colSpan = cols.length; td0.textContent = (() => { const t = new Date(wx.toMs(d + ' 00:00')); return `${t.getUTCDate()} ${wx.MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}`; })(); hr.append(td0); frag.append(hr); }
@@ -781,7 +742,7 @@ function drawTable() {
     frag.append(tr);
   });
   tb.replaceChildren(frag);
-  document.getElementById('more').hidden = D.sel.length <= S.tableLimit;
+  document.getElementById('more').hidden = D.tableRows.length <= S.tableLimit;
 }
 
 // Temperature bars: current, high and low as vertical bars from 0 °C.
@@ -931,29 +892,26 @@ function render() {
   if (!S.raw) return;
   const p = S.params;
   document.querySelectorAll('[data-v]').forEach((el) => { el.textContent = wx.fmt(get(el.dataset.v), el.dataset.fmt); });
-  document.querySelectorAll('[data-compass]').forEach((el) => { if (el.dataset.compass === 'totals') { const T = D.totals || {}; wxCompass(el, { speed: T.wind_mean, dir: T.prevailing_deg }); } else { const L = D.latest || {}; wxCompass(el, { speed: L.wind_avg_kmh, dir: L.wind_dir_deg }); } });
+  document.querySelectorAll('[data-compass]').forEach((el) => { const L = D.daylast || {}; wxCompass(el, { speed: L.wind_avg_kmh, dir: L.wind_dir_deg }); });
   document.querySelectorAll('[data-gustcompass]').forEach((el) => { const g = D[el.dataset.gustcompass] || {}; wxCompass(el, { speed: g.gust_max, dir: g.gust_max_deg, color: '#d62828', rim: '#e8a3a3', fill: '#fdf3f3', text: '#b01f1f', weight: '400' }); });
   document.querySelectorAll('[data-minibars]').forEach((el) => {
     const rows = el.dataset.minibars === 'obshours' ? (D.obsHours || [])
       : (D.precipDays || []).map((r) => ({ k: r.day, tick: String(+r.day.slice(8, 10)), label: wx.fmt(r.day + ' 08:00', 'time').replace(' 08:00', ''), v: r.precip_mm }));
     wxMiniBars(el, rows);
   });
-  document.querySelectorAll('[data-gauge]').forEach((el) => { const T = D[el.dataset.gauge] || {}; wxGauge(el, { v: el.dataset.gauge === 'totals' ? T.rh_mean : (D.latest || {}).rh_pct, lo: T.rh_min, hi: T.rh_max }); });
+  document.querySelectorAll('[data-gauge]').forEach((el) => { const T = D.totals || {}; wxGauge(el, { v: (D.daylast || {}).rh_pct, lo: T.rh_min, hi: T.rh_max }); });
   document.querySelectorAll('[data-onebar]').forEach((el) => { const T = D[el.dataset.onebar] || {}; wxOneBar(el, T.precip_mm, T.precip_doubtful_mm || 0); });
-  document.querySelectorAll('[data-baro]').forEach((el) => { const T = D[el.dataset.baro] || {}; wxBaro(el, { v: el.dataset.baro === 'totals' ? T.pressure_mean : (D.latest || {}).pressure_hpa, lo: T.pressure_min, hi: T.pressure_max }); });
+  document.querySelectorAll('[data-baro]').forEach((el) => { const T = D.totals || {}; wxBaro(el, { v: (D.daylast || {}).pressure_hpa, lo: T.pressure_min, hi: T.pressure_max }); });
   document.querySelectorAll('[data-tbars]').forEach((el) => {
-    const src = D[el.dataset.tbars] || {}, L = D.latest || {}, tf = el.dataset.tbars === 'totals' ? 'time' : 'hm';
-    wxTempBars(el, el.dataset.tbars === 'totals' ? [
-      { label: 'Máx.', v: src.temp_max, t: src.temp_max_time, tfmt: tf, color: '#d62828' },
-      { label: 'Media', v: src.temp_mean, color: '#8a939c' },
-      { label: 'Mín.', v: src.temp_min, t: src.temp_min_time, tfmt: tf, color: '#2f74c0' },
-    ] : [
-      { label: 'Actual', v: L.temp_c, t: L.time_local, tfmt: tf, color: '#4a5560' },
-      { label: 'Máx.', v: src.temp_max, t: src.temp_max_time, tfmt: tf, color: '#d62828' },
-      { label: 'Mín.', v: src.temp_min, t: src.temp_min_time, tfmt: tf, color: '#2f74c0' },
+    const T = D.totals || {}, L = D.daylast || {};
+    wxTempBars(el, [
+      { label: 'Última', v: L.temp_c, t: L.time_local, tfmt: 'time', color: '#4a5560' },
+      { label: 'Máx.', v: T.temp_max, t: T.temp_max_time, tfmt: 'time', color: '#d62828' },
+      { label: 'Mín.', v: T.temp_min, t: T.temp_min_time, tfmt: 'time', color: '#2f74c0' },
     ]);
   });
-  document.querySelectorAll('.wx-btn[data-preset]').forEach((b) => b.classList.toggle('is-active', b.dataset.preset === p.preset));
+  document.querySelectorAll('.wx-btn[data-preset]').forEach((b) => b.classList.toggle('is-active', b.dataset.preset === D.ranges.main.preset));
+  document.querySelectorAll('.wx-arrow[data-dstep]').forEach((b) => { const m = D.ranges.main; b.disabled = +b.dataset.dstep < 0 ? !m.prev : !m.next; });
   document.querySelectorAll('.wx-btn[data-rlen]').forEach((b) => b.classList.toggle('is-active', (p.rlen || 'all') === b.dataset.rlen));
   document.querySelectorAll('.wx-arrow[data-rstep]').forEach((b) => { const w = D.rwindow; b.disabled = !w || (+b.dataset.rstep < 0 ? !w.prev : !w.next); });
   const rf = document.getElementById('rosefield'); if (document.activeElement !== rf) rf.value = p.rosefield;
@@ -961,16 +919,11 @@ function render() {
   if (S.at) document.getElementById('updated').textContent = 'Datos actualizados a las ' + new Date(S.at).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' (hora de Chile). Se actualizan solos cada 5 minutos.';
   const minT = D.readings.length ? D.readings[0].time_local.replace(' ', 'T') : '';
   const maxT = wx.nowLocal().replace(' ', 'T');
-  document.querySelectorAll('.wx-range-input').forEach((el) => {
-    el.min = minT; el.max = maxT;
-    if (document.activeElement !== el) el.value = D.ranges[el.dataset.which][el.dataset.end].replace(' ', 'T');
+  document.querySelectorAll('.wx-date-input').forEach((el) => {
+    el.min = minT.slice(0, 10); el.max = maxT.slice(0, 10);
+    const v = D.ranges.main.preset === 'custom' ? (el.dataset.end === 'from' ? p.dfrom : p.dto) : D.ranges.main[el.dataset.end].slice(0, 10);
+    if (document.activeElement !== el) el.value = v || '';
   });
-  // slider
-  const sl = document.getElementById('slider');
-  const STEP = 15 * 60e3, W = 12 * 3600e3, a = wx.toMs(D.ranges.main.from), b = wx.toMs(D.ranges.main.to);
-  const n = Math.max(0, Math.ceil((b - a - W) / STEP));
-  sl.max = String(n); sl.disabled = n === 0;
-  if (document.activeElement !== sl) sl.value = String(n ? Math.min(n, Math.round((wx.toMs(D.chartWindow.to) - a - W) / STEP)) : 0);
   // roses, charts, table
   document.querySelectorAll('[data-rose]').forEach((el) => { if (!el.closest('[hidden]')) drawRose(el, el.dataset.rose); });
   const xd = [wx.toMs(D.chartWindow.from), wx.toMs(D.chartWindow.to)];
@@ -986,7 +939,9 @@ function render() {
 function setParams(p) { Object.assign(S.params, p); compute(); render(); }
 
 // ---------- Controls ----------
-document.querySelectorAll('.wx-btn[data-preset]').forEach((b) => b.addEventListener('click', () => setParams({ preset: b.dataset.preset, win_end: null, rwin: null })));
+document.querySelectorAll('.wx-btn[data-preset]').forEach((b) => b.addEventListener('click', () => setParams({ preset: b.dataset.preset, off: 0 })));
+// Arrows move the chosen period one step back or forward.
+document.querySelectorAll('.wx-arrow[data-dstep]').forEach((b) => b.addEventListener('click', () => setParams({ off: Math.max(0, (+S.params.off || 0) - (+b.dataset.dstep)) })));
 document.querySelectorAll('.wx-btn[data-rlen]').forEach((b) => b.addEventListener('click', () => setParams({ rlen: b.dataset.rlen, rwin: null })));
 // Rose arrows step one period back or forward.
 document.querySelectorAll('.wx-arrow[data-rstep]').forEach((b) => b.addEventListener('click', () => {
@@ -998,26 +953,21 @@ document.querySelectorAll('.wx-arrow[data-rstep]').forEach((b) => b.addEventList
 document.getElementById('rosefield').addEventListener('change', (e) => setParams({ rosefield: e.target.value }));
 document.querySelectorAll('.wx-sw').forEach((sw) => { sw.style.background = wx.BAND_COLORS[+sw.dataset.i]; });
 document.getElementById('more').addEventListener('click', () => { S.tableLimit += 300; drawTable(); });
-document.querySelectorAll('.wx-range-input').forEach((el) => {
+// Custom dates run midnight to midnight.
+document.querySelectorAll('.wx-date-input').forEach((el) => {
   el.addEventListener('change', () => {
     if (!(el.value && el.validity.valid)) return;
-    const v = el.value.replace('T', ' ');
-    const cur = D.ranges[el.dataset.which];
-    const from = el.dataset.end === 'from' ? v : cur.from;
-    const to = el.dataset.end === 'to' ? v : cur.to;
-    setParams(el.dataset.which === 'main' ? { preset: 'custom', from, to, win_end: null, rwin: null } : { cpreset: 'custom', cfrom: from, cto: to });
+    const m = D.ranges.main, p = S.params;
+    const dfrom = el.dataset.end === 'from' ? el.value : (m.preset === 'custom' && p.dfrom) || m.from.slice(0, 10);
+    const dto = el.dataset.end === 'to' ? el.value : (m.preset === 'custom' && p.dto) || m.to.slice(0, 10);
+    setParams({ preset: 'custom', dfrom, dto, off: 0 });
   });
-});
-document.getElementById('slider').addEventListener('input', (e) => {
-  const STEP = 15 * 60e3, W = 12 * 3600e3, a = wx.toMs(D.ranges.main.from);
-  const v = +e.target.value, n = +e.target.max;
-  setParams({ win_end: v >= n ? null : wx.fromMs(a + W + v * STEP) });
 });
 document.getElementById('csv').addEventListener('click', () => {
   const cols = ['time_local','temp_c','dew_point_c','wind_chill_c','rh_pct','pressure_hpa','wind_avg_kmh','wind_gust_kmh','wind_dir_deg','dir_compass','precip_mm','precip_quality','source','note'];
   const head = ['hora_local','temp_c','punto_rocio_c','sensacion_termica_c','hr_pct','presion_mb','viento_prom_kmh','rafaga_kmh','dir_grados','dir','precip_mm','calidad_precip','fuente','nota'];
   const esc = (v) => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const csv = [head.join(',')].concat(D.sel.map((r) => cols.map((c) => esc(c === 'source' ? (SRC[r[c]] || r[c]) : r[c])).join(','))).join('\n');
+  const csv = [head.join(',')].concat(D.tableRows.map((r) => cols.map((c) => esc(c === 'source' ? (SRC[r[c]] || r[c]) : r[c])).join(','))).join('\n');
   const r = D.ranges.main;
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = 'Chalet ' + r.from.slice(0, 10) + ' a ' + r.to.slice(0, 10) + '.csv';
