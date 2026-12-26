@@ -653,7 +653,8 @@ function drawLine(el, rows, cfg) {
   }
   if (cfg.xDomain) {
     const segs = [];
-    for (let t = Math.floor(d0 / 86400e3) * 86400e3; t < d1; t += 86400e3) segs.push({ t, xa: x(Math.max(t, d0)), xb: x(Math.min(t + 86400e3, d1)) });
+    // One band per operational day (08:00 to 07:59), labelled with the date it starts.
+    for (let t = Math.floor((d0 - 8 * 3600e3) / 86400e3) * 86400e3 + 8 * 3600e3; t < d1; t += 86400e3) segs.push({ t, xa: x(Math.max(t, d0)), xb: x(Math.min(t + 86400e3, d1)) });
     wxDayStrip(svg, H, W, m.l, m.r, segs);
   }
   if (cfg.zero != null && y.domain()[0] < cfg.zero && y.domain()[1] > cfg.zero) {
@@ -736,8 +737,8 @@ function drawBars(el, rows, opts = {}) {
     .attr('x', (r) => x(r.day) - gapHalf).attr('width', x.step()).attr('y', 8).attr('height', H - bot - 8).style('fill', 'var(--band)');
   if (opts.strip) {
     const segs = [];
-    rows.forEach((r) => { const k = r.day.slice(0, 10), s = segs[segs.length - 1]; if (s && s.k === k) s.last = r.day; else segs.push({ k, first: r.day, last: r.day }); });
-    wxDayStrip(svg, H, W, ml, mr, segs.map((s) => ({ t: wx.toMs(s.k + ' 00:00'), xa: Math.max(ml, x(s.first) - gapHalf), xb: Math.min(W - mr, x(s.last) + x.bandwidth() + gapHalf) })));
+    rows.forEach((r) => { const k = wx.fromMs(wx.toMs(r.day) - 8 * 3600e3).slice(0, 10), s = segs[segs.length - 1]; if (s && s.k === k) s.last = r.day; else segs.push({ k, first: r.day, last: r.day }); });
+    wxDayStrip(svg, H, W, ml, mr, segs.map((s) => ({ t: wx.toMs(s.k + ' 00:00') + 8 * 3600e3, xa: Math.max(ml, x(s.first) - gapHalf), xb: Math.min(W - mr, x(s.last) + x.bandwidth() + gapHalf) })));
   }
   const tip = document.createElement('div'); tip.className = 'wx-tip'; tip.hidden = true; el.append(tip);
   svg.append('g').selectAll('rect').data(rows).join('rect')
