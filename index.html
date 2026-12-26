@@ -114,10 +114,10 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
 
   <section id="obs-day">
     <h2 class="wx-h2">Día operacional</h2>
-    <p class="wx-muted" style="margin: 0 0 10px">Desde <span data-v="obsday.start" data-fmt="time">—</span> hasta la última lectura. El día de observación va de 08:00 a 07:59, hora de Chile.</p>
+    <p class="wx-muted" style="margin: 0 0 10px">Desde <span data-v="obsday.start" data-fmt="time">—</span> hasta la última lectura. El día operacional va de 08:00 a 07:59, hora de Chile.</p>
     <div class="wx-tiles">
       <div class="wx-card wx-tile wx-tile-wide">
-        <div class="wx-label">Temperatura: actual y máx./mín. del día de obs.</div>
+        <div class="wx-label">Temperatura: actual y máx./mín. del día operacional</div>
         <div class="wx-tbars" data-tbars="obsday"></div>
       </div>
       <div class="wx-card wx-tile">
@@ -156,7 +156,7 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
         <button type="button" class="wx-btn" data-preset="72h">72 horas</button>
         <button type="button" class="wx-btn" data-preset="7d">7 días</button>
         <button type="button" class="wx-btn" data-preset="season">Temporada a la fecha</button>
-        <button type="button" class="wx-btn" data-preset="obsprev">Día de obs. anterior</button>
+        <button type="button" class="wx-btn" data-preset="obsprev">Día operacional anterior</button>
       </div>
       <label class="wx-field">Inicio<input type="datetime-local" class="wx-input wx-range-input" data-which="main" data-end="from" aria-label="Inicio del rango"></label>
       <label class="wx-field">Fin<input type="datetime-local" class="wx-input wx-range-input" data-which="main" data-end="to" aria-label="Fin del rango"></label>
@@ -219,7 +219,7 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
       <div class="wx-card" id="rose-period">
         <div class="wx-presets" role="group" aria-label="Período de la rosa del rango seleccionado">
           <button type="button" class="wx-btn" data-rlen="all">Todo el rango</button>
-          <button type="button" class="wx-btn" data-rlen="obs">Día de obs.</button>
+          <button type="button" class="wx-btn" data-rlen="obs">Día operacional</button>
           <button type="button" class="wx-btn" data-rlen="72">72 horas</button>
           <button type="button" class="wx-btn" data-rlen="24">24 horas</button>
           <button type="button" class="wx-btn" data-rlen="12">12 horas</button>
@@ -255,8 +255,8 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
       <div class="wx-slider-ends wx-muted"><span data-v="ranges.main.from" data-fmt="time">—</span><span data-v="ranges.main.to" data-fmt="time">—</span></div>
     </div>
     <div class="wx-card" style="margin-top: 14px">
-      <h3 class="wx-h3">Precipitación por día de observación, rango seleccionado (mm)</h3>
-      <div class="wx-muted" style="margin-bottom: 6px">Cada barra es un día de observación, de 08:00 a 07:59 del día siguiente, hora de Chile, con la fecha en que comienza. Los días que quedan solo en parte dentro del rango cuentan solo esa parte.</div>
+      <h3 class="wx-h3">Precipitación por día operacional, rango seleccionado (mm)</h3>
+      <div class="wx-muted" style="margin-bottom: 6px">Cada barra es un día operacional, de 08:00 a 07:59 del día siguiente, hora de Chile, con la fecha en que comienza. Los días que quedan solo en parte dentro del rango cuentan solo esa parte.</div>
       <div class="wx-chart" data-chart="precip_day"></div>
     </div>
   </section>
@@ -286,7 +286,7 @@ details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-he
       <li>La velocidad del viento es el promedio de cada registro de 15 minutos; la ráfaga es la máxima del registro y la dirección es la predominante del registro. Calma significa menos de 1 km/h.</li>
       <li>La precipitación de cada lectura es la lluvia que la estación registró en ese período de 15 minutos. El pluviómetro Davis no es calefaccionado, así que la nieve se registra con atraso, cuando se derrite en el embudo. Las lecturas marcadas como "dudosa" se incluyen en el total y además se muestran por separado.</li>
       <li>Los gráficos y las rosas de vientos usan los registros de 15 minutos de la estación. La tabla muestra cada lectura individual.</li>
-      <li>Los gráficos siempre muestran una ventana de 12 horas; con un rango más largo, el deslizador mueve esa ventana. Los totales y la tabla cubren todo el rango; la rosa del rango seleccionado cubre el período elegido en su barra (todo el rango si no se cambia). Las horas son hora local de Chile. "Día de obs. anterior" es el último día de observación completo, de 08:00 de ayer a 07:59 de hoy.</li>
+      <li>Los gráficos siempre muestran una ventana de 12 horas; con un rango más largo, el deslizador mueve esa ventana. Los totales y la tabla cubren todo el rango; la rosa del rango seleccionado cubre el período elegido en su barra (todo el rango si no se cambia). Las horas son hora local de Chile. "Día operacional anterior" es el último día operacional completo, de 08:00 de ayer a 07:59 de hoy.</li>
     </ul>
   </details>
 </div>
