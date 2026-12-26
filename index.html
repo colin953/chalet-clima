@@ -93,6 +93,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-u
 .wx-table th { position: sticky; top: 0; background: var(--panel); text-align: right; font-weight: 600; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .wx-table td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .wx-table th:first-child, .wx-table td:first-child, .wx-table .wx-l { text-align: left; }
+.wx-table tr.wx-day td { text-align: left; font-weight: 600; background: #eef1f4; }
 .wx-table td.wx-note { white-space: normal; min-width: 220px; color: var(--muted); }
 .wx-more { margin-top: 10px; }
 details summary { cursor: pointer; font-weight: 600; }
@@ -765,7 +766,11 @@ function drawTable() {
   const tb = document.getElementById('tbody');
   const cols = [['time_local','text'],['temp_c','1'],['dew_point_c','1'],['wind_chill_c','1'],['rh_pct','0'],['pressure_hpa','1'],['wind_avg_kmh','1'],['wind_gust_kmh','1'],['wind_dir_deg','1'],['dir_compass','text'],['precip_mm','2'],['precip_quality','text'],['source','text'],['note','text']];
   const frag = document.createDocumentFragment();
+  let day = null;
   D.sel.slice().reverse().slice(0, S.tableLimit).forEach((r) => {
+    // Standard station data: a date row at each calendar day (midnight to midnight).
+    const d = String(r.time_local).slice(0, 10);
+    if (d !== day) { day = d; const hr = document.createElement('tr'); hr.className = 'wx-day'; const td0 = document.createElement('td'); td0.colSpan = cols.length; td0.textContent = (() => { const t = new Date(wx.toMs(d + ' 00:00')); return `${t.getUTCDate()} ${wx.MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}`; })(); hr.append(td0); frag.append(hr); }
     const tr = document.createElement('tr');
     cols.forEach(([k, f], i) => {
       const td = document.createElement('td'); const v = r[k];
