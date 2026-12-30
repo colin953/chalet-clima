@@ -159,7 +159,7 @@ const nowLocal = () => {
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 };
 const opStart = (ms) => Math.floor((ms - OP_HOUR * HOUR) / DAY) * DAY + OP_HOUR * HOUR;
-const nf = (v, dp = 1) => (v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('es-CL', { minimumFractionDigits: dp, maximumFractionDigits: dp }));
+const nf = (v, dp = 1) => (v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('es-CL', { minimumFractionDigits: dp, maximumFractionDigits: dp, useGrouping: false }));
 const hm = (t) => (t ? String(t).slice(11, 16) : '');
 const dayLabel = (ms) => { const d = new Date(ms); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
 const when = (t) => (t ? `${dayLabel(toMs(t))} ${hm(t)}` : '—');
