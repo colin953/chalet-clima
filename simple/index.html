@@ -52,6 +52,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chart .h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
 .chart .h span:first-child { color: var(--muted); }
 .chart svg { display: block; width: 100%; height: auto; }
+.plot { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: #0b1b29; border: 1px solid #3d6283; border-radius: 10px; padding: 6px 9px; font-size: 12px; line-height: 1.45; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.35); z-index: 2; }
+.tip b { font-size: 14px; }
+.tip .t { color: var(--muted); }
 .legend { display: flex; gap: 16px; font-size: 12px; color: var(--soft); margin-top: 2px; }
 .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
 .seg { margin: 6px 16px 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; }
@@ -116,8 +120,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <h2>Hoy, desde las 08:00</h2>
       <button type="button" class="link" id="toCharts">Ver gráficos ›</button>
     </div>
-    <div class="chart"><div class="h"><span>Temperatura (°C)</span><span id="mt"></span></div><div id="mini-temp"></div></div>
-    <div class="chart"><div class="h"><span>Viento y ráfagas (km/h)</span><span id="mw"></span></div><div id="mini-wind"></div>
+    <div class="chart"><div class="h"><span>Temperatura (°C)</span><span id="mt"></span></div><div class="plot" id="mini-temp"></div></div>
+    <div class="chart"><div class="h"><span>Viento y ráfagas (km/h)</span><span id="mw"></span></div><div class="plot" id="mini-wind"></div>
       <div class="legend"><span><i class="sw" style="background: var(--fg)"></i>Promedio</span><span><i class="sw" style="background: var(--gust)"></i>Ráfaga</span></div></div>
   </main>
 
@@ -132,11 +136,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
       <span id="period"></span>
       <button type="button" class="round" id="next" aria-label="Período siguiente">›</button>
     </div>
-    <div class="chart"><div class="h"><span>Temperatura</span><span id="ct"></span></div><div id="c-temp"></div></div>
-    <div class="chart"><div class="h"><span>Viento y ráfagas</span><span id="cw"></span></div><div id="c-wind"></div>
+    <div class="chart"><div class="h"><span>Temperatura</span><span id="ct"></span></div><div class="plot" id="c-temp"></div></div>
+    <div class="chart"><div class="h"><span>Viento y ráfagas</span><span id="cw"></span></div><div class="plot" id="c-wind"></div>
       <div class="legend"><span><i class="sw" style="background: var(--fg)"></i>Promedio</span><span><i class="sw" style="background: var(--gust)"></i>Ráfaga</span></div></div>
-    <div class="chart"><div class="h"><span>Lluvia por hora</span><span id="cr"></span></div><div id="c-rain"></div></div>
-    <div class="chart"><div class="h"><span>Presión</span><span id="cp"></span></div><div id="c-press"></div></div>
+    <div class="chart"><div class="h"><span>Lluvia por hora</span><span id="cr"></span></div><div class="plot" id="c-rain"></div></div>
+    <div class="chart"><div class="h"><span>Presión</span><span id="cp"></span></div><div class="plot" id="c-press"></div></div>
   </main>
 
   <p class="foot">El día operacional va de 08:00 a 07:59, hora de Chile. Datos de la estación OyS Chalet, cada 15 minutos. Tabla completa y descarga CSV en el <a href="https://script.google.com/macros/s/AKfycbzpGYcqJc07MY6GpCTccg_uEDJ5-_uUlDhQQH9nAUpozxs1m2pdcrOPo4rnaPMT8xsy/exec" target="_blank" rel="noopener">dashboard completo</a>.</p>
@@ -214,7 +218,7 @@ function axisTicks(a, end) {
   for (let t = Math.ceil(a / step) * step; t <= end; t += step) out.push(t);
   return out;
 }
-function frame(el, a, end, lo, hi, height, body) {
+function frame(el, a, end, lo, hi, height, body, tip) {
   const W = Math.max(280, Math.round(el.clientWidth || 340)), H = height, L = 4, R = 34, T = 8, B = 20;
   const x = (t) => L + ((t - a) / (end - a)) * (W - L - R);
   const y = (v) => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B);
@@ -228,8 +232,9 @@ function frame(el, a, end, lo, hi, height, body) {
     const d = new Date(t), lab = d.getUTCHours() === 0 ? dayLabel(t) : String(d.getUTCHours()).padStart(2, '0');
     s += `<text x="${x(t).toFixed(1)}" y="${H - 5}" fill="#b9cad8" font-size="10" text-anchor="middle">${lab}</text>`;
   });
-  s += body(x, y) + '</svg>';
+  s += body(x, y) + '<g class="mark"></g></svg>';
   el.innerHTML = s;
+  el._tip = tip ? { ...tip, a, end, W, L, R, T, B, H, x, y } : null;
 }
 function linePath(rows, k, x, y) {
   let d = '', prev = null;
@@ -251,15 +256,18 @@ function scale(vals, minSpan, floor0) {
 }
 function tempChart(el, rows, a, end, h) {
   const [lo, hi] = scale(rows.map((r) => r.temp_c), 4);
-  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'temp_c', x, y)}" fill="none" stroke="#ffb4a8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'temp_c', x, y)}" fill="none" stroke="#ffb4a8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`,
+    { rows, dots: [['temp_c', '#ffb4a8']], html: (r) => `<b>${nf(r.temp_c)} °C</b>` + (r.wind_chill_c != null && r.wind_chill_c < r.temp_c - 0.4 ? `<br>Sensación ${nf(r.wind_chill_c)} °C` : '') });
 }
 function windChart(el, rows, a, end, h) {
   const [lo, hi] = scale(rows.map((r) => r.wind_gust_kmh).concat(rows.map((r) => r.wind_avg_kmh)), 20, true);
-  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'wind_gust_kmh', x, y)}" fill="none" stroke="#2f86c8" stroke-width="1.8"/><path d="${linePath(rows, 'wind_avg_kmh', x, y)}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>`);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'wind_gust_kmh', x, y)}" fill="none" stroke="#2f86c8" stroke-width="1.8"/><path d="${linePath(rows, 'wind_avg_kmh', x, y)}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>`,
+    { rows, dots: [['wind_gust_kmh', '#2f86c8'], ['wind_avg_kmh', '#ffffff']], html: (r) => `<b>${nf(r.wind_avg_kmh, 0)} km/h</b> ${r.wind_avg_kmh >= 1 ? compassName(r.wind_dir_deg) : 'calma'}<br>Ráfaga ${nf(r.wind_gust_kmh)} km/h` });
 }
 function pressChart(el, rows, a, end, h) {
   const [lo, hi] = scale(rows.map((r) => r.pressure_hpa), 4);
-  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'pressure_hpa', x, y)}" fill="none" stroke="#c9a7ff" stroke-width="2.5" stroke-linejoin="round"/>`);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'pressure_hpa', x, y)}" fill="none" stroke="#c9a7ff" stroke-width="2.5" stroke-linejoin="round"/>`,
+    { rows, dots: [['pressure_hpa', '#c9a7ff']], html: (r) => `<b>${nf(r.pressure_hpa)} hPa</b>` });
 }
 function rainChart(el, rows, a, end, h) {
   const hours = new Map();
@@ -268,8 +276,50 @@ function rainChart(el, rows, a, end, h) {
   frame(el, a, end, lo, hi, h, (x, y) => [...hours.entries()].map(([t, v]) => {
     const xa = x(t) + 1, w = Math.max(2, x(t + HOUR) - x(t) - 2);
     return `<rect x="${xa.toFixed(1)}" y="${y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="1.5" fill="#4fc3f7"/>`;
-  }).join(''));
+  }).join(''), { hours, html: null });
 }
+
+// ---------- Tap a chart to read its values ----------
+function showTip(el, clientX) {
+  const m = el._tip, svg = el.querySelector('svg');
+  if (!m || !svg) return;
+  const box = svg.getBoundingClientRect(), sx = ((clientX - box.left) / box.width) * m.W;
+  const t = m.a + ((sx - m.L) / (m.W - m.L - m.R)) * (m.end - m.a);
+  let html = '', at = null, dots = '';
+  if (m.hours) {
+    const k = Math.floor(t / HOUR) * HOUR, v = m.hours.get(k) || 0;
+    at = k + HOUR / 2;
+    html = `<span class="t">${dayLabel(k)} ${fromMs(k).slice(11, 16)}–${fromMs(k + HOUR).slice(11, 16)}</span><br><b>${nf(v)} mm</b>`;
+  } else {
+    let best = null, bd = Infinity;
+    m.rows.forEach((r) => { const d = Math.abs(toMs(r.time_local) - t); if (d < bd) { bd = d; best = r; } });
+    if (!best || bd > 45 * 60e3) { hideTips(); return; }
+    at = toMs(best.time_local);
+    html = `<span class="t">${when(best.time_local)}</span><br>` + m.html(best);
+    m.dots.forEach(([k, c]) => { if (best[k] != null) dots += `<circle cx="${m.x(at).toFixed(1)}" cy="${m.y(best[k]).toFixed(1)}" r="4.5" fill="${c}" stroke="#0b1b29" stroke-width="2"/>`; });
+  }
+  const px = m.x(at);
+  svg.querySelector('.mark').innerHTML = `<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${m.T}" y2="${m.H - m.B}" stroke="#d6e3ee" stroke-width="1" stroke-dasharray="3 3"/>` + dots;
+  document.querySelectorAll('.tip').forEach((n) => { if (n.parentNode !== el) n.remove(); });
+  document.querySelectorAll('.plot').forEach((p) => { if (p !== el) { const g = p.querySelector('.mark'); if (g) g.innerHTML = ''; } });
+  let tip = el.querySelector('.tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; el.append(tip); }
+  tip.innerHTML = html;
+  // Keep the card beside the marker, inside the chart.
+  const xPx = (px / m.W) * box.width, w = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(box.width - w, xPx < box.width / 2 ? xPx + 10 : xPx - w - 10)) + 'px';
+}
+function hideTips() {
+  document.querySelectorAll('.tip').forEach((n) => n.remove());
+  document.querySelectorAll('.plot .mark').forEach((g) => { g.innerHTML = ''; });
+}
+document.querySelectorAll('.plot').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => { el._down = true; showTip(el, e.clientX); });
+  el.addEventListener('pointermove', (e) => { if (el._down || e.pointerType === 'mouse') showTip(el, e.clientX); });
+  ['pointerup', 'pointercancel'].forEach((n) => el.addEventListener(n, () => { el._down = false; }));
+  el.addEventListener('pointerleave', (e) => { el._down = false; if (e.pointerType === 'mouse') hideTips(); });
+});
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.plot')) hideTips(); });
 
 // ---------- Drawing ----------
 const $ = (id) => document.getElementById(id);
