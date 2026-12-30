@@ -2,11 +2,9 @@
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chalet Clima</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Estación meteorológica Chalet: lecturas, gráficos y datos.">
-<meta name="theme-color" content="#195e63">
+<title>Chalet Clima</title>
+<meta name="theme-color" content="#0f2436">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,1003 +12,448 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chalet Clima">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="d3.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet">
 <style>
-.tc-bar { position: sticky; top: 0; z-index: 5; background: #195e63; color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; margin-bottom: 16px; }
-.tc-row { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-.tc-row img { width: 30px; height: 30px; border-radius: 7px; }
-.tc-name { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 600; font-size: 18px; }
-.tc-warn { color: #a15c00; }
-:root {
-  color-scheme: light;
-  --fg: #1f2328; --muted: #5f6670; --bg: #f5f6f8; --panel: #ffffff; --line: #e2e5e9;
-  --grid: #eceef1; --axis: #c3c9d0; --ref: #8b939c; --warn: #b45309;
-  --pop: #ffffff; --shadow: 0 4px 14px rgba(0,0,0,.12); --band: rgba(70,130,200,.08);
-  --accent: #1f2328; --accent-fg: #ffffff;
-  --c0: #2563eb; --c1: #0d9488; --c2: #a855f7;
-}
+:root { --bg: #0f2436; --card: #16324a; --line: #2c4a63; --fg: #ffffff; --soft: #d6e3ee; --muted: #b9cad8;
+  --warm: #ffb4a8; --cool: #9fd3f0; --accent: #4fc3f7; --gust: #2f86c8; --press: #c9a7ff; --up: #8be0a4; --down: #ffb4a8;
+  --num: "Oswald", "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; }
 * { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.app { max-width: 520px; margin: 0 auto; padding-bottom: 28px; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.45; }
-.wx { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 28px; }
-.wx-title { font-weight: 600; font-size: 26px; letter-spacing: -.01em; margin: 0 0 6px; }
-.wx-lede { margin: 0; line-height: 1.55; }
-.wx-lede b, .wx-tile b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.wx-stale { color: var(--warn); }
-.wx-h2 { font-size: 19px; font-weight: 600; margin: 0 0 10px; }
-.wx-h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
-.wx-muted { color: var(--muted); font-size: 13px; }
-.wx-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
-.wx-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
-.wx-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.wx-btn { font: inherit; font-size: 13px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-.wx-btn:hover { border-color: var(--muted); }
-.wx-btn.is-active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.wx-field { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
-.wx-input, .wx-select { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
-.wx-range-note { margin: 8px 0 0; }
-.wx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-@media (min-width: 1000px) { .wx-card.wx-tile { padding-left: 14px; padding-right: 14px; } }
-.wx-tile .wx-big { font-weight: 300; font-size: 26px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.2; }
-.wx-tile .wx-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-.wx-tile-wide { grid-column: span 2; }
-.wx-tile .wx-mid { font-weight: 300; font-size: 19px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.35; }
-.wx-tbars, .wx-compass, .wx-onebar, .wx-baro { color: var(--fg); }
-.wx-tile .wx-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
-.wx-roses { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-.wx-rose-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 10px; }
-.wx-rose { position: relative; min-height: 240px; }
-/* Rose period bar: right under the main rose on a phone, below both roses when they sit side by side. */
-#rose-main, #rose-period { grid-column: 1 / -1; }
-@media (min-width: 600px) { #rose-period { order: 3; } }
-.wx-rose-nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #e1e4e8; border-radius: 8px; padding: 4px; }
-.wx-rose-when { flex: 1; text-align: center; font-size: 13px; }
-.wx-rose-when b { font-weight: 600; }
-.wx-arrow { font: inherit; font-size: 12px; width: 30px; height: 26px; border: 0; border-radius: 4px; background: #2f74c0; color: #fff; cursor: pointer; flex: none; }
-.wx-arrow:disabled { opacity: 0.3; cursor: default; }
-.wx-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); margin-top: 10px; }
-.wx-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.wx-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.wx-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 640px) { .wx-charts { grid-template-columns: minmax(0, 1fr); } .wx { padding: 16px 12px 40px; } }
-.wx-chart { position: relative; min-height: 200px; }
-.wx-chart svg, .wx-rose svg { display: block; overflow: visible; }
-.wx-chart text, .wx-rose text { fill: var(--muted); font-size: 12px; font-family: inherit; }
-.wx-chart .domain, .wx-chart .tick line { stroke: var(--axis); }
-.wx-chart .wx-grid line { stroke: var(--grid); }
-.wx-chart .wx-grid .domain { display: none; }
-.wx-tip { position: absolute; pointer-events: none; background: var(--pop); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 8px; padding: 6px 9px; font-size: 12px; color: var(--fg); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
-.wx-tip div + div { margin-top: 2px; }
-.wx-empty { display: flex; align-items: center; justify-content: center; min-height: 160px; color: var(--muted); font-size: 13px; text-align: center; }
-.wx-slider-card { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
-.wx-slider-card b { font-weight: 600; color: var(--fg); }
-.wx-slider { width: 100%; accent-color: var(--fg); cursor: pointer; }
-.wx-slider:disabled { cursor: default; opacity: .5; }
-.wx-slider-ends { display: flex; justify-content: space-between; }
-.wx-table-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-.wx-scroll { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.wx-table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-.wx-table th { position: sticky; top: 0; background: var(--panel); text-align: right; font-weight: 600; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.wx-table td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.wx-table th:first-child, .wx-table td:first-child, .wx-table .wx-l { text-align: left; }
-.wx-table tr.wx-day td { text-align: left; font-weight: 600; background: #eef1f4; }
-.wx-table td.wx-note { white-space: normal; min-width: 220px; color: var(--muted); }
-.wx-more { margin-top: 10px; }
-details summary { cursor: pointer; font-weight: 600; }
-details ul { margin: 10px 0 0; padding-left: 1.2em; color: var(--muted); line-height: 1.55; }
-.wx-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--muted); font-size: 15px; z-index: 10; }
-.wx-updated { margin-top: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 8px; gap: 12px; }
+.top h1 { margin: 0; font-family: var(--num); font-weight: 500; font-size: 26px; letter-spacing: 1px; }
+.sub { font-size: 13px; color: var(--muted); }
+.round { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
+.round:disabled { opacity: .35; cursor: default; }
+.warn { margin: 4px 16px 8px; padding: 10px 12px; border-radius: 12px; background: #4a2f12; color: #ffd8a8; font-size: 13px; }
+.hero { padding: 6px 20px 20px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.big { font-family: var(--num); font-size: 92px; line-height: 1; font-weight: 400; }
+.big small { font-size: 36px; vertical-align: top; }
+.feels { font-size: 16px; color: var(--soft); margin-top: 6px; }
+.feels b, .hilo b { color: var(--fg); }
+.hilo { display: flex; flex-direction: column; gap: 6px; text-align: right; font-size: 15px; white-space: nowrap; }
+.card { margin: 0 16px; background: var(--card); border-radius: 18px; padding: 16px; }
+.wind { display: flex; gap: 16px; align-items: center; }
+.wind .info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+.label { font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+.windnum { font-family: var(--num); font-size: 40px; line-height: 1; }
+.windnum small, .tile .v small { font-size: 16px; }
+.tiles { margin: 12px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--card); border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .v { font-family: var(--num); font-size: 26px; white-space: nowrap; }
+.tile .n { font-size: 12px; color: var(--muted); }
+.sec { margin: 22px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
+.sec h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.link { background: none; border: 0; color: var(--cool); font-size: 15px; padding: 10px 0; }
+.chart { margin: 0 16px 10px; background: var(--card); border-radius: 14px; padding: 12px 12px 8px; }
+.chart .h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+.chart .h span:first-child { color: var(--muted); }
+.chart svg { display: block; width: 100%; height: auto; }
+.plot { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; cursor: crosshair; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: #0b1b29; border: 1px solid #3d6283; border-radius: 10px; padding: 6px 9px; font-size: 12px; line-height: 1.45; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.35); z-index: 2; }
+.tip b { font-size: 14px; }
+.tip .t { color: var(--muted); }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--soft); margin-top: 2px; }
+.sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.seg { margin: 6px 16px 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--soft); font-size: 13px; font-weight: 500; }
+.seg button.on { background: var(--accent); color: var(--bg); font-weight: 600; }
+.nav { margin: 0 16px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav span { font-size: 14px; color: var(--soft); text-align: center; }
+.foot { margin: 18px 20px 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.foot a { color: var(--cool); }
+.loading { padding: 80px 20px; text-align: center; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="tc-bar"><div class="tc-row"><img src="icon-192.png" alt=""><span class="tc-name">Chalet Clima</span></div></div>
-<div class="wx-loading" id="loading">Cargando datos de la estación…</div>
-<div class="wx">
-  <header id="overview">
-    <h1 class="wx-title">Estación meteorológica Chalet</h1>
-    <p class="wx-lede">Última lectura <b data-v="latest.time_local" data-fmt="time">—</b>: <b data-v="latest.temp_c" data-fmt="1">—</b> °C, humedad <b data-v="latest.rh_pct" data-fmt="0">—</b> %, viento <b data-v="latest.wind_avg_kmh" data-fmt="1">—</b> km/h del <b data-v="latest.dir_compass" data-fmt="text">—</b> con ráfagas de <b data-v="latest.wind_gust_kmh" data-fmt="1">—</b> km/h.</p>
-    <p class="wx-lede wx-stale" id="stale" hidden>Sin lecturas nuevas hace <b data-v="latest.age_min" data-fmt="0">—</b> minutos. Revise el registrador y la conexión de la estación.</p>
-    <div class="wx-muted wx-updated" id="updated"></div>
+<div class="app">
+
+  <header class="top">
+    <button type="button" class="round" id="back" aria-label="Volver" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <div style="flex: 1; min-width: 0">
+      <h1 id="title">CHALET</h1>
+      <div class="sub" id="last">Cargando…</div>
+    </div>
+    <button type="button" class="round" id="refresh" aria-label="Actualizar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg>
+    </button>
   </header>
 
-  <section id="range" class="wx-card">
-    <h2 class="wx-h2">Día operacional</h2>
-    <div class="wx-controls">
-      <div class="wx-presets" role="group" aria-label="Días operacionales">
-        <button type="button" class="wx-btn" data-preset="day0">Día operacional</button>
-        <button type="button" class="wx-btn" data-preset="day2">2 días operacionales</button>
-        <button type="button" class="wx-btn" data-preset="h72">72 horas</button>
+  <div class="seg" id="stations" role="group" aria-label="Estación" hidden></div>
+  <div class="warn" id="stale" hidden></div>
+  <div class="loading" id="loading">Cargando datos de la estación…</div>
+
+  <main id="now" hidden>
+    <section class="hero">
+      <div>
+        <div class="big" id="temp">—</div>
+        <div class="feels">Sensación térmica <b id="feels">—</b></div>
       </div>
-      <label class="wx-field">Desde<input type="date" class="wx-input wx-date-input" data-end="from" aria-label="Primer día del rango, desde las 00:00"></label>
-      <label class="wx-field">Hasta<input type="date" class="wx-input wx-date-input" data-end="to" aria-label="Último día del rango, hasta las 23:59"></label>
-    </div>
-    <div class="wx-rose-nav" id="day-nav">
-      <button type="button" class="wx-arrow" data-dstep="-1" aria-label="Período anterior">◀</button>
-      <div class="wx-rose-when"><b data-v="ranges.main.from" data-fmt="time">—</b> a <b data-v="ranges.main.to" data-fmt="time">—</b>: <span data-v="totals.readings" data-fmt="0">—</span> lecturas</div>
-      <button type="button" class="wx-arrow" data-dstep="1" aria-label="Período siguiente">▶</button>
-    </div>
-    <p class="wx-range-note wx-muted">El día operacional va de 08:00 a 07:59, hora de Chile. Las tarjetas, los gráficos, la rosa de vientos y la tabla muestran el período elegido; las flechas lo mueven hacia atrás o adelante.</p>
-  </section>
-
-  <section id="totals" class="wx-tiles">
-    <div class="wx-card wx-tile wx-tile-wide">
-      <div class="wx-label">Temperatura: última lectura, máx. y mín.</div>
-      <div class="wx-tbars" data-tbars="day"></div>
-    </div>
-    <div class="wx-card wx-tile">
-      <div class="wx-label">Viento, última lectura</div>
-      <div class="wx-compass" data-compass="day"></div>
-      <div class="wx-sub" style="text-align:center">Del <span data-v="daylast.dir_compass" data-fmt="text">—</span>, ráfaga <span data-v="daylast.wind_gust_kmh" data-fmt="1">—</span> km/h, <span data-v="daylast.time_local" data-fmt="time">—</span>. Predominante del <span data-v="totals.prevailing_dir" data-fmt="text">—</span></div>
-    </div>
-    <div class="wx-card wx-tile">
-      <div class="wx-label">Ráfaga máxima</div>
-      <div class="wx-compass" data-gustcompass="totals"></div>
-      <div class="wx-sub" style="text-align:center">Del <span data-v="totals.gust_max_dir" data-fmt="text">—</span>, <span data-v="totals.gust_max_time" data-fmt="time">—</span></div>
-    </div>
-    <div class="wx-card wx-tile">
-      <div class="wx-label">Precipitación</div>
-      <div class="wx-onebar" data-onebar="totals"></div>
-      <div class="wx-sub"><span data-v="totals.precip_doubtful_mm" data-fmt="1">—</span> mm marcados como dudosos</div>
-    </div>
-    <div class="wx-card wx-tile">
-      <div class="wx-label">Humedad relativa, última lectura</div>
-      <div data-gauge="day"></div>
-      <div class="wx-sub" style="text-align:center"><span data-v="totals.rh_min" data-fmt="0">—</span> a <span data-v="totals.rh_max" data-fmt="0">—</span> %, media <span data-v="totals.rh_mean" data-fmt="0">—</span> %</div>
-    </div>
-    <div class="wx-card wx-tile">
-      <div class="wx-label">Presión, última lectura</div>
-      <div class="wx-baro" data-baro="day"></div>
-      <div class="wx-sub" style="text-align:center"><span data-v="totals.pressure_min" data-fmt="1">—</span> a <span data-v="totals.pressure_max" data-fmt="1">—</span> mb, cambio <span data-v="totals.pressure_change" data-fmt="signed">—</span> mb</div>
-    </div>
-  </section>
-
-  <section id="wind-rose">
-    <h2 class="wx-h2">Rosa de vientos</h2>
-    <div class="wx-controls" style="margin-bottom: 14px">
-      <label class="wx-field">Velocidad mostrada
-        <select class="wx-select" id="rosefield" aria-label="Velocidad mostrada en la rosa de vientos">
-          <option value="avg">Promedio de 15 minutos</option>
-          <option value="gust">Ráfaga</option>
-        </select>
-      </label>
-    </div>
-    <div class="wx-roses">
-      <div class="wx-card" id="rose-main">
-        <div class="wx-rose-head">
-          <div>
-            <h3 class="wx-h3">Período elegido</h3>
-            <div class="wx-muted"><span data-v="rwindow.from" data-fmt="time">—</span> a <span data-v="rwindow.to" data-fmt="time">—</span>, calma <span data-v="roseStats.main" data-fmt="0">—</span> %</div>
-          </div>
-        </div>
-        <div class="wx-rose" data-rose="main"></div>
+      <div class="hilo">
+        <span style="color: var(--warm)">Máx. <b id="tmax">—</b> <span class="sub" id="tmaxt"></span></span>
+        <span style="color: var(--cool)">Mín. <b id="tmin">—</b> <span class="sub" id="tmint"></span></span>
+        <span class="sub" id="since"></span>
       </div>
-    </div>
-    <div class="wx-legend" aria-label="Rangos de velocidad del viento">
-      <span><i class="wx-sw" data-i="0"></i>1–25 km/h</span>
-      <span><i class="wx-sw" data-i="1"></i>26–40 km/h</span>
-      <span><i class="wx-sw" data-i="2"></i>41–60 km/h</span>
-      <span><i class="wx-sw" data-i="3"></i>60+ km/h</span>
-      <span>El largo de cada pétalo es la proporción del tiempo en que el viento sopló desde esa dirección.</span>
-    </div>
-  </section>
+    </section>
 
-  <section id="charts">
-    <h2 class="wx-h2">Lecturas en el tiempo</h2>
-    <div class="wx-charts">
-      <div class="wx-card"><h3 class="wx-h3">Temperatura y punto de rocío (°C)</h3><div class="wx-chart" data-chart="temp"></div></div>
-      <div class="wx-card"><h3 class="wx-h3">Velocidad y dirección del viento (km/h)</h3><div class="wx-muted" style="margin: -2px 0 4px">Las flechas apuntan hacia donde sopla el viento.</div><div class="wx-chart" data-chart="wind"></div></div>
-      <div class="wx-card"><h3 class="wx-h3">Precipitación por hora (mm)</h3><div class="wx-chart" data-chart="precip"></div></div>
-      <div class="wx-card"><h3 class="wx-h3">Presión (mb)</h3><div class="wx-chart" data-chart="pressure"></div></div>
-    </div>
-    <div class="wx-card" style="margin-top: 14px">
-      <h3 class="wx-h3">Precipitación por día operacional (mm)</h3>
-      <div class="wx-muted" style="margin-bottom: 6px">Cada barra es un día operacional, de 08:00 a 07:59 del día siguiente, hora de Chile, con la fecha en que comienza.</div>
-      <div class="wx-chart" data-chart="precip_day"></div>
-    </div>
-  </section>
+    <section class="card wind">
+      <svg id="compass" width="118" height="118" viewBox="0 0 120 120" role="img" aria-label="Dirección del viento"></svg>
+      <div class="info">
+        <div class="label">VIENTO</div>
+        <div class="windnum" id="wspd">—</div>
+        <div style="font-size: 15px; color: var(--soft)">Ráfaga <b style="color: var(--fg)" id="wgust">—</b></div>
+        <div class="sub" id="wmax"></div>
+      </div>
+    </section>
 
-  <section id="table">
-    <div class="wx-table-head">
-      <h2 class="wx-h2" style="margin:0">Tabla de lecturas</h2>
-      <button type="button" class="wx-btn" id="csv">Descargar CSV</button>
-    </div>
-    <div class="wx-scroll">
-      <table class="wx-table">
-        <thead><tr>
-          <th>Hora</th><th>Temp. °C</th><th>Punto de rocío °C</th><th>Sensación térmica °C</th><th>HR %</th><th>Presión mb</th>
-          <th>Viento prom. km/h</th><th>Ráfaga km/h</th><th>Dir. °</th><th>Dir.</th><th>Precip. mm</th>
-          <th class="wx-l">Calidad precip.</th><th class="wx-l">Fuente</th><th class="wx-l">Nota</th>
-        </tr></thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-    <button type="button" class="wx-btn wx-more" id="more" hidden>Mostrar 300 filas más</button>
-  </section>
+    <section class="tiles">
+      <div class="tile"><span class="label">LLUVIA</span><span class="v" id="rain">—</span><span class="n">día operacional</span></div>
+      <div class="tile"><span class="label">HUMEDAD</span><span class="v" id="rh">—</span><span class="n" id="dew"></span></div>
+      <div class="tile"><span class="label">PRESIÓN</span><span class="v" id="press">—</span><span class="n" id="trend"></span></div>
+    </section>
 
-  <details id="about">
-    <summary>Acerca de estos datos</summary>
-    <ul>
-      <li>Las lecturas vienen de la cuenta WeatherLink de la estación (Davis Vantage Pro2 con WeatherLink Live, estación "OyS Chalet", plan Pro). Un Google Apps Script pide a WeatherLink los registros de 15 minutos de la estación cada 15 minutos y los agrega a una planilla; si WeatherLink no responde un rato, la consulta siguiente recupera lo que faltó. Esta página vuelve a leer los datos cada 5 minutos mientras está abierta.</li>
-      <li>La velocidad del viento es el promedio de cada registro de 15 minutos; la ráfaga es la máxima del registro y la dirección es la predominante del registro. Calma significa menos de 1 km/h.</li>
-      <li>La precipitación de cada lectura es la lluvia que la estación registró en ese período de 15 minutos. El pluviómetro Davis no es calefaccionado, así que la nieve se registra con atraso, cuando se derrite en el embudo. Las lecturas marcadas como "dudosa" se incluyen en el total y además se muestran por separado.</li>
-      <li>Los gráficos y las rosas de vientos usan los registros de 15 minutos de la estación. La tabla muestra cada lectura individual.</li>
-      <li>"Día operacional" y "2 días operacionales" muestran días operacionales completos, de 08:00 a 07:59, hora de Chile; "72 horas" muestra las últimas 72 horas hasta ahora; las flechas mueven esos períodos hacia atrás o adelante. Las fechas "Desde" y "Hasta" eligen días completos de 00:00 a 23:59. Las tarjetas, los gráficos y la rosa de vientos muestran el período elegido.</li>
-      <li>La tabla de lecturas y la descarga CSV usan días calendario completos, de 00:00 a 23:59, como los datos estándar de una estación meteorológica: muestran cada día que toca el período elegido, empezando a medianoche y con la hora más temprana arriba.</li>
-    </ul>
-  </details>
+    <div class="sec">
+      <h2 id="dayTitle"></h2>
+      <button type="button" class="link" id="toCharts">Ver gráficos ›</button>
+    </div>
+    <div class="chart"><div class="h"><span>Temperatura (°C)</span><span id="mt"></span></div><div class="plot" id="mini-temp"></div></div>
+    <div class="chart"><div class="h"><span>Viento y ráfagas (km/h)</span><span id="mw"></span></div><div class="plot" id="mini-wind"></div>
+      <div class="legend"><span><i class="sw" style="background: var(--fg)"></i>Promedio</span><span><i class="sw" style="background: var(--gust)"></i>Ráfaga</span></div></div>
+  </main>
+
+  <main id="charts" hidden>
+    <div class="seg" role="group" aria-label="Período">
+      <button type="button" data-p="day0">Día operacional</button>
+      <button type="button" data-p="day2">2 días</button>
+      <button type="button" data-p="h72">72 horas</button>
+    </div>
+    <div class="nav">
+      <button type="button" class="round" id="prev" aria-label="Período anterior">‹</button>
+      <span id="period"></span>
+      <button type="button" class="round" id="next" aria-label="Período siguiente">›</button>
+    </div>
+    <div class="chart"><div class="h"><span>Temperatura</span><span id="ct"></span></div><div class="plot" id="c-temp"></div></div>
+    <div class="chart"><div class="h"><span>Viento y ráfagas</span><span id="cw"></span></div><div class="plot" id="c-wind"></div>
+      <div class="legend"><span><i class="sw" style="background: var(--fg)"></i>Promedio</span><span><i class="sw" style="background: var(--gust)"></i>Ráfaga</span></div></div>
+    <div class="chart"><div class="h"><span>Lluvia por hora</span><span id="cr"></span></div><div class="plot" id="c-rain"></div></div>
+    <div class="chart"><div class="h"><span>Presión</span><span id="cp"></span></div><div class="plot" id="c-press"></div></div>
+  </main>
+
+  <p class="foot">El día operacional va de 08:00 a 07:59, hora de Chile. Datos de la estación OyS Chalet, cada 15 minutos. Tabla completa y descarga CSV en el <a href="https://script.google.com/macros/s/AKfycbzpGYcqJc07MY6GpCTccg_uEDJ5-_uUlDhQQH9nAUpozxs1m2pdcrOPo4rnaPMT8xsy/exec" target="_blank" rel="noopener">dashboard completo</a>. ¿Prefiere la app anterior? <a href="completo/">Versión completa</a>.</p>
 </div>
 
 <script>
-// ---------- Helpers ----------
-d3.formatDefaultLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['$', ''], minus: '−' });
-const COLORS = ['var(--c0)', 'var(--c1)', 'var(--c2)'];
-const wx = (() => {
-  const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  const PTS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
-  const BINS = [[1,25,'1–25'],[25,40,'26–40'],[40,60,'41–60'],[60,Infinity,'60+']];
-  const BAND_COLORS = ['#2e9e44', '#d62828', '#f08c00', '#000000'];
-  const toMs = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
-  const fromMs = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
-  const nowLocal = () => {
-    const p = {};
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-      .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
-    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
-  };
-  const HOURS = { '12h': 12, '24h': 24, '72h': 72, '7d': 168 };
-  const range = (preset, from, to, first) => {
-    const now = nowLocal();
-    if (preset === 'custom' && from && to) return from <= to ? { from, to } : { from: to, to: from };
-    if (preset === 'season') return { from: first || now, to: now };
-    if (preset === 'obsprev') {
-      const cur = Math.floor((toMs(now) - 8 * 3600e3) / 86400e3) * 86400e3 + 8 * 3600e3;
-      return { from: fromMs(cur - 86400e3), to: fromMs(cur - 60e3) };
-    }
-    return { from: fromMs(toMs(now) - (HOURS[preset] || 12) * 3600e3), to: now };
-  };
-  const sector = (deg) => (deg == null || deg === '' || isNaN(deg)) ? null : Math.round(((+deg % 360) + 360) % 360 / 22.5) % 16;
-  const compass = (deg) => { const i = sector(deg); return i == null ? '' : PTS[i]; };
-  const fmt = (v, f) => {
-    if (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) return '—';
-    if (f === 'text') return String(v);
-    if (f === 'hm') return String(v).slice(11, 16);
-    if (f === 'signed') { const n = Number(v); if (!isFinite(n)) return '—'; return (n > 0 ? '+' : '') + n.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
-    if (f === 'time') { const ms = toMs(v); if (isNaN(ms)) return String(v); const d = new Date(ms); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; }
-    const n = Number(v); if (!isFinite(n)) return String(v);
-    const dp = f === '0' ? 0 : f === '2' ? 2 : 1;
-    return n.toLocaleString('es-CL', { minimumFractionDigits: dp, maximumFractionDigits: dp });
-  };
-  const rose = (rows, field) => {
-    const key = field === 'gust' ? 'wind_gust_kmh' : 'wind_avg_kmh';
-    const counts = PTS.map(() => BINS.map(() => 0));
-    let n = 0, calm = 0;
-    rows.forEach((r) => {
-      const s = r[key]; if (s == null) return;
-      const w = r.weight ?? 1;
-      n += w;
-      if (s < 1) { calm += w; return; }
-      const i = sector(r.wind_dir_deg); if (i == null) { calm += w; return; }
-      const b = BINS.findIndex(([, hi]) => s <= hi);
-      counts[i][b] += w;
-    });
-    const out = [];
-    PTS.forEach((p, i) => BINS.forEach(([, , label], b) => out.push({ sector: p, sector_deg: i * 22.5, speed_band: label, readings: counts[i][b], pct: n ? (100 * counts[i][b]) / n : 0 })));
-    out.push({ sector: 'Calm', sector_deg: null, speed_band: 'under 1', readings: calm, pct: n ? (100 * calm) / n : 0 });
-    return out;
-  };
-  return { MONTHS, PTS, BINS, BAND_COLORS, toMs, fromMs, nowLocal, range, sector, compass, fmt, rose };
-})();
+// Chalet Clima: current conditions and charts for a general audience.
+const CONFIG = {"name": "CHALET", "dataUrl": "https://script.google.com/macros/s/AKfycbzpGYcqJc07MY6GpCTccg_uEDJ5-_uUlDhQQH9nAUpozxs1m2pdcrOPo4rnaPMT8xsy/exec?data=1", "opHour": 8, "stations": null};
+const DATA_URL = CONFIG.dataUrl;
+const OP_HOUR = CONFIG.opHour; // operational day starts at this hour
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const HOUR = 3600e3, DAY = 86400e3;
 
-// ---------- Reading the sheets ----------
-const NUM = ['ts_unix','temp_c','rh_pct','dew_point_c','pressure_hpa','wind_avg_kmh','wind_gust_kmh','wind_dir_deg','precip_mm','rain_day_mm','wind_chill_c'];
+const toMs = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
+const fromMs = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+const nowLocal = () => {
+  const p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+};
+const opStart = (ms) => Math.floor((ms - OP_HOUR * HOUR) / DAY) * DAY + OP_HOUR * HOUR;
+const nf = (v, dp = 1) => (v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('es-CL', { minimumFractionDigits: dp, maximumFractionDigits: dp, useGrouping: false }));
+const hm = (t) => (t ? String(t).slice(11, 16) : '');
+const dayLabel = (ms) => { const d = new Date(ms); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const when = (t) => (t ? `${dayLabel(toMs(t))} ${hm(t)}` : '—');
+const sector = (deg) => (deg == null || isNaN(deg) ? null : Math.round((((+deg % 360) + 360) % 360) / 22.5) % 16);
+const compassName = (deg) => { const i = sector(deg); return i == null ? '' : POINTS[i]; };
+
+// ---------- Reading the data feed ----------
+const NUM = ['temp_c', 'rh_pct', 'dew_point_c', 'pressure_hpa', 'wind_avg_kmh', 'wind_gust_kmh', 'wind_dir_deg', 'precip_mm', 'wind_chill_c'];
 const num = (x) => { if (x == null || x === '') return null; const n = Number(String(x).replace(',', '.')); return isFinite(n) ? n : null; };
-const fromSheet = (values) => {
-  const head = values[0] || [];
-  return values.slice(1).filter((r) => r[0]).map((r) => {
+const within = (v, lo, hi) => (v == null || v < lo || v > hi ? null : v);
+function parseSheet(values) {
+  const head = (values && values[0]) || [];
+  return (values || []).slice(1).filter((r) => r[0]).map((r) => {
     const o = {};
     head.forEach((h, i) => { o[h] = NUM.includes(h) ? num(r[i]) : (r[i] == null ? '' : String(r[i])); });
-    o.precip_quality = /dudoso|rain jump doubtful/.test(o.note || '') ? 'dudosa' : '';
     return o;
   });
-};
-// Blank values the station can't physically produce. WeatherLink sometimes sends partial
-// records (no temperature, 123.9 °C dew point and wind chill, negative gusts); those rows are dropped.
-const inRange = (v, lo, hi) => (v == null || v < lo || v > hi ? null : v);
-const clean = (r) => {
-  if (r.temp_c == null && r.rh_pct == null && r.pressure_hpa == null && r.dew_point_c != null && r.dew_point_c > 60) return null;
-  const o = { ...r };
-  o.temp_c = inRange(o.temp_c, -50, 45);
-  o.dew_point_c = inRange(o.dew_point_c, -60, 40);
-  o.wind_chill_c = inRange(o.wind_chill_c, -70, 45);
-  o.rh_pct = inRange(o.rh_pct, 0, 100);
-  o.pressure_hpa = inRange(o.pressure_hpa, 850, 1090);
-  o.wind_avg_kmh = inRange(o.wind_avg_kmh, 0, 250);
-  o.wind_gust_kmh = inRange(o.wind_gust_kmh, 0, 300);
-  o.wind_dir_deg = inRange(o.wind_dir_deg, 0, 360);
-  o.precip_mm = inRange(o.precip_mm, 0, 100);
-  return o;
-};
-const fromConsole = (values) => {
-  const head = values[0] || [];
-  const col = (n) => head.indexOf(n);
+}
+function cleanRow(r) {
+  // WeatherLink sometimes sends partial records; drop them and blank impossible values.
+  if (r.temp_c == null && r.rh_pct == null && r.pressure_hpa == null) return null;
+  return { ...r,
+    temp_c: within(r.temp_c, -50, 45), dew_point_c: within(r.dew_point_c, -60, 40), wind_chill_c: within(r.wind_chill_c, -70, 45),
+    rh_pct: within(r.rh_pct, 0, 100), pressure_hpa: within(r.pressure_hpa, 850, 1090), wind_avg_kmh: within(r.wind_avg_kmh, 0, 250),
+    wind_gust_kmh: within(r.wind_gust_kmh, 0, 300), wind_dir_deg: within(r.wind_dir_deg, 0, 360), precip_mm: within(r.precip_mm, 0, 100) };
+}
+
+function parseConsole(values) {
+  // October console download (Tamidak): its own column names.
+  const head = (values && values[0]) || [], col = (n) => head.indexOf(n);
+  if (col('fecha_hora_chile') < 0) return [];
   return values.slice(1).filter((r) => r[col('fecha_hora_chile')]).map((r) => ({
-    time_local: String(r[col('fecha_hora_chile')]), ts_unix: null,
-    temp_c: num(r[col('temp_c')]), rh_pct: num(r[col('hum_rel_pct')]), dew_point_c: null, pressure_hpa: num(r[col('presion_nmm_hpa')]),
-    wind_avg_kmh: num(r[col('viento_prom_kmh')]), wind_gust_kmh: num(r[col('rafaga_max_kmh')]), wind_dir_deg: num(r[col('dir_predominante_grados')]),
-    precip_mm: num(r[col('precip_mm')]), rain_day_mm: null, wind_chill_c: null, source: 'Console download',
-    precip_quality: r[col('calidad_precip')] || '', note: r[col('nota')] || '',
-  }));
-};
-
-// ---------- State and calculations ----------
-const S = { raw: null, at: null, tableLimit: 300, params: { preset: 'day0', off: 0, dfrom: '', dto: '', cpreset: 'none', rosefield: 'avg' } };
-const D = {};
-
-// Chosen period: the operational day (08:00 to 07:59), the last 2 operational days, the last 72 hours
-// (stepped with the arrows), or custom dates from 00:00 of the first day to 23:59 of the last.
-function opRange(readings, p) {
-  const Dms = 86400e3, Oms = 8 * 3600e3, off = Math.max(0, +p.off || 0);
-  const start = (ms) => Math.floor((ms - Oms) / Dms) * Dms + Oms;
-  const nowMs = wx.toMs(wx.nowLocal()), cur = start(nowMs);
-  const firstMs = readings.length ? wx.toMs(readings[0].time_local) : nowMs, first = start(firstMs);
-  const preset = ['day0', 'day2', 'h72', 'custom'].includes(p.preset) ? p.preset : 'day0';
-  if (preset === 'custom' && p.dfrom && p.dto) {
-    const [d1, d2] = p.dfrom <= p.dto ? [p.dfrom, p.dto] : [p.dto, p.dfrom];
-    const a = wx.toMs(d1 + ' 00:00'), b = wx.toMs(d2 + ' 00:00') + Dms - 60e3;
-    return { preset, from: wx.fromMs(a), to: wx.fromMs(Math.min(b, nowMs)), chart_to: wx.fromMs(b), prev: false, next: false };
-  }
-  if (preset === 'h72') {
-    const Hms = 72 * 3600e3, b = Math.max(firstMs + Hms, nowMs - off * Hms), a = b - Hms;
-    return { preset, from: wx.fromMs(a), to: wx.fromMs(b), chart_to: wx.fromMs(b), prev: a > firstMs, next: b < nowMs };
-  }
-  const n = preset === 'day2' ? 2 : 1;
-  const last = Math.min(cur, Math.max(first + (n - 1) * Dms, cur - off * n * Dms));
-  const a = last - (n - 1) * Dms, b = last + Dms - 60e3;
-  return { preset, from: wx.fromMs(a), to: wx.fromMs(Math.min(b, nowMs)), chart_to: wx.fromMs(b), prev: a > first, next: last < cur };
+    time_local: String(r[col('fecha_hora_chile')]), temp_c: num(r[col('temp_c')]), rh_pct: num(r[col('hum_rel_pct')]), dew_point_c: null,
+    pressure_hpa: num(r[col('presion_nmm_hpa')]), wind_avg_kmh: num(r[col('viento_prom_kmh')]), wind_gust_kmh: num(r[col('rafaga_max_kmh')]),
+    wind_dir_deg: num(r[col('dir_predominante_grados')]), precip_mm: num(r[col('precip_mm')]), wind_chill_c: null }));
 }
+const pick = () => { S.rows = S.all[S.station || '_'] || []; };
 
-function compute() {
-  const p = S.params;
-  const byTime = new Map();
-  fromConsole(S.raw.cons).forEach((r) => byTime.set(r.time_local, r));
-  fromSheet(S.raw.hist).forEach((r) => byTime.set(r.time_local, r));
-  fromSheet(S.raw.live).forEach((r) => byTime.set(r.time_local, r));
-  const readings = [...byTime.values()].map(clean).filter(Boolean).sort((a, b) => (a.time_local < b.time_local ? -1 : a.time_local > b.time_local ? 1 : 0))
-    .map((r) => ({ ...r, dir_compass: wx.compass(r.wind_dir_deg) }));
-  D.readings = readings;
+// ---------- State ----------
+const S = { all: {}, rows: [], at: null, view: 'now', preset: 'day0', off: 0, station: CONFIG.stations ? CONFIG.stations[0].id : null };
+const pad = (n) => String(n).padStart(2, '0');
+// Periods count back from the latest reading, so they still show data while a station is offline.
+const anchorMs = () => Math.min(toMs(nowLocal()), S.rows.length ? toMs(S.rows[S.rows.length - 1].time_local) + 15 * 60e3 : Infinity);
 
-  const last = readings[readings.length - 1];
-  D.latest = last ? { ...last, age_min: Math.round((wx.toMs(wx.nowLocal()) - wx.toMs(last.time_local)) / 60000) } : {};
-
-  {
-    const now = wx.toMs(wx.nowLocal());
-    const start = wx.fromMs(Math.floor((now - 8 * 3600e3) / 86400e3) * 86400e3 + 8 * 3600e3);
-    const rows = readings.filter((r) => r.time_local >= start);
-    const ext = (k, better) => rows.reduce((b, r) => (r[k] != null && (!b || better(r[k], b[k])) ? r : b), null);
-    const tmin = ext('temp_c', (x, y) => x < y), tmax = ext('temp_c', (x, y) => x > y), gg = ext('wind_gust_kmh', (x, y) => x > y);
-    const w = rows.map((r) => r.wind_avg_kmh).filter((v) => v != null);
-    const sec = new Array(16).fill(0);
-    rows.forEach((r) => { if (r.wind_avg_kmh != null && r.wind_avg_kmh >= 1) { const i = wx.sector(r.wind_dir_deg); if (i != null) sec[i] += 1; } });
-    const hrs = new Map();
-    for (let t = wx.toMs(start); t <= now; t += 3600e3) { const k = wx.fromMs(t); hrs.set(k.slice(0, 13), { k, tick: k.slice(11, 13), label: wx.fmt(k, 'time'), v: 0 }); }
-    rows.forEach((r) => { const h = hrs.get(r.time_local.slice(0, 13)); if (h) h.v += r.precip_mm || 0; });
-    D.obsHours = [...hrs.values()];
-    D.obsday = {
-      start, readings: rows.length,
-      temp_min: tmin ? tmin.temp_c : null, temp_min_time: tmin ? tmin.time_local : null,
-      temp_max: tmax ? tmax.temp_c : null, temp_max_time: tmax ? tmax.time_local : null,
-      gust_max: gg ? gg.wind_gust_kmh : null, gust_max_time: gg ? gg.time_local : null, gust_max_dir: gg ? wx.compass(gg.wind_dir_deg) : null, gust_max_deg: gg ? gg.wind_dir_deg : null,
-      precip_mm: Math.round(rows.reduce((s, r) => s + (r.precip_mm || 0), 0) * 100) / 100,
-      wind_mean: w.length ? w.reduce((s, v) => s + v, 0) / w.length : null,
-      rh_min: (() => { const v = rows.map((r) => r.rh_pct).filter((x) => x != null); return v.length ? Math.min(...v) : null; })(),
-      rh_max: (() => { const v = rows.map((r) => r.rh_pct).filter((x) => x != null); return v.length ? Math.max(...v) : null; })(),
-      rh_mean: (() => { const v = rows.map((r) => r.rh_pct).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; })(),
-      pressure_min: (() => { const v = rows.map((r) => r.pressure_hpa).filter((x) => x != null); return v.length ? Math.min(...v) : null; })(),
-      pressure_max: (() => { const v = rows.map((r) => r.pressure_hpa).filter((x) => x != null); return v.length ? Math.max(...v) : null; })(),
-      prevailing_dir: sec.some((c) => c > 0) ? wx.PTS[sec.indexOf(Math.max(...sec))] : null,
-    };
+function period() {
+  const nowMs = anchorMs(), cur = opStart(nowMs);
+  const firstMs = S.rows.length ? toMs(S.rows[0].time_local) : nowMs, first = opStart(firstMs);
+  const off = Math.max(0, S.off);
+  if (S.preset === 'h72') {
+    const span = 72 * HOUR, b = Math.max(firstMs + span, nowMs - off * span), a = b - span;
+    return { a, b, end: b, prev: a > firstMs, next: b < nowMs };
   }
+  const n = S.preset === 'day2' ? 2 : 1;
+  const last = Math.min(cur, Math.max(first + (n - 1) * DAY, cur - off * n * DAY));
+  const a = last - (n - 1) * DAY, b = last + DAY - 60e3;
+  return { a, b: Math.min(b, nowMs), end: b, prev: a > first, next: last < cur };
+}
+const rowsIn = (a, b) => S.rows.filter((r) => { const t = toMs(r.time_local); return t >= a && t <= b; });
+const extreme = (rows, k, more) => rows.reduce((best, r) => (r[k] != null && (!best || (more ? r[k] > best[k] : r[k] < best[k])) ? r : best), null);
+const sum = (rows, k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
 
-  const first = readings.length ? readings[0].time_local : null;
-  const main = opRange(readings, p);
-  const cmp = { from: main.from, to: main.to };
-  D.ranges = { main, cmp };
-  const inRange = (r, x) => x.time_local >= r.from && x.time_local <= r.to;
-  const sel = readings.filter((x) => inRange(main, x));
-  D.sel = sel;
-  D.daylast = sel.length ? sel[sel.length - 1] : {};
-  // The readings table uses whole calendar days (00:00 to 23:59) touched by the chosen period.
-  { const ta = main.from.slice(0, 10) + ' 00:00', tb = main.to.slice(0, 10) + ' 23:59'; D.tableRows = readings.filter((x) => x.time_local >= ta && x.time_local <= tb); }
-
-  // Totals (every reading)
-  const vals = (a, k) => a.map((r) => r[k]).filter((v) => v != null);
-  const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
-  const temps = vals(sel, 'temp_c'), press = vals(sel, 'pressure_hpa'), rh = vals(sel, 'rh_pct');
-  const g = sel.reduce((best, r) => (r.wind_gust_kmh != null && (!best || r.wind_gust_kmh > best.wind_gust_kmh) ? r : best), null);
-  const sectors = new Array(16).fill(0);
-  sel.forEach((r) => { if (r.wind_avg_kmh != null && r.wind_avg_kmh >= 1) { const i = wx.sector(r.wind_dir_deg); if (i != null) sectors[i] += 1; } });
-  D.totals = {
-    readings: sel.length,
-    precip_mm: vals(sel, 'precip_mm').reduce((s, v) => s + v, 0),
-    precip_doubtful_mm: sel.filter((r) => r.precip_quality === 'dudosa').reduce((s, r) => s + (r.precip_mm || 0), 0),
-    temp_min: temps.length ? Math.min(...temps) : null, temp_max: temps.length ? Math.max(...temps) : null, temp_mean: mean(temps),
-    temp_min_time: (sel.reduce((b, r) => (r.temp_c != null && (!b || r.temp_c < b.temp_c) ? r : b), null) || {}).time_local || null,
-    temp_max_time: (sel.reduce((b, r) => (r.temp_c != null && (!b || r.temp_c > b.temp_c) ? r : b), null) || {}).time_local || null,
-    gust_max: g ? g.wind_gust_kmh : null, gust_max_time: g ? g.time_local : null, gust_max_dir: g ? wx.compass(g.wind_dir_deg) : null, gust_max_deg: g ? g.wind_dir_deg : null,
-    wind_mean: mean(vals(sel, 'wind_avg_kmh')),
-    prevailing_dir: sectors.some((c) => c > 0) ? wx.PTS[sectors.indexOf(Math.max(...sectors))] : null,
-    prevailing_deg: sectors.some((c) => c > 0) ? sectors.indexOf(Math.max(...sectors)) * 22.5 : null,
-    pressure_change: (() => { const pr = sel.filter((r) => r.pressure_hpa != null); return pr.length > 1 ? Math.round((pr[pr.length - 1].pressure_hpa - pr[0].pressure_hpa) * 10) / 10 : null; })(),
-    pressure_mean: mean(press),
-    rh_mean: mean(rh), rh_min: rh.length ? Math.min(...rh) : null, rh_max: rh.length ? Math.max(...rh) : null,
-    pressure_min: press.length ? Math.min(...press) : null, pressure_max: press.length ? Math.max(...press) : null,
-  };
-
-  // 15-minute periods: logger readings as they are, history averaged
-  const groups = new Map();
-  const liveRows = readings.filter((r) => r.source === 'WeatherLink API').map((r) => ({
-    time_local: r.time_local, period_end: wx.fromMs(wx.toMs(r.time_local) + 900e3), readings: 1, weight: 0.5,
-    temp_c: r.temp_c, dew_point_c: r.dew_point_c, wind_chill_c: r.wind_chill_c, rh_pct: r.rh_pct, pressure_hpa: r.pressure_hpa,
-    wind_avg_kmh: r.wind_avg_kmh, wind_gust_kmh: r.wind_gust_kmh, wind_dir_deg: r.wind_dir_deg, precip_mm: r.precip_mm || 0, doubtful_mm: 0,
-  }));
-  readings.filter((r) => r.source !== 'WeatherLink API').forEach((r) => {
-    const ms = wx.toMs(r.time_local); if (isNaN(ms)) return;
-    const k = wx.fromMs(Math.floor(ms / 900e3) * 900e3);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(r);
+// ---------- Charts (plain SVG) ----------
+function axisTicks(a, end) {
+  const span = end - a, step = span <= 26 * HOUR ? 3 * HOUR : span <= 50 * HOUR ? 6 * HOUR : 12 * HOUR;
+  const out = [];
+  for (let t = Math.ceil(a / step) * step; t <= end; t += step) out.push(t);
+  return out;
+}
+function frame(el, a, end, lo, hi, height, body, tip) {
+  const W = Math.max(280, Math.round(el.clientWidth || 340)), H = height, L = 4, R = 34, T = 8, B = 20;
+  const x = (t) => L + ((t - a) / (end - a)) * (W - L - R);
+  const y = (v) => T + (1 - (v - lo) / (hi - lo || 1)) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true">`;
+  // Shade every other operational day so the days are easy to tell apart.
+  for (let t = opStart(a); t < end; t += DAY) {
+    if (Math.round(t / DAY) % 2) s += `<rect x="${x(Math.max(t, a)).toFixed(1)}" y="${T}" width="${Math.max(0, x(Math.min(t + DAY, end)) - x(Math.max(t, a))).toFixed(1)}" height="${H - T - B}" fill="rgba(255,255,255,.04)"/>`;
+  }
+  [lo, (lo + hi) / 2, hi].forEach((v) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#2c4a63" stroke-width="1"/><text x="${W - R + 4}" y="${(y(v) + 4).toFixed(1)}" fill="#b9cad8" font-size="10">${nf(v, Math.abs(hi - lo) < 6 ? 1 : 0)}</text>`; });
+  axisTicks(a, end).forEach((t) => {
+    const d = new Date(t), lab = d.getUTCHours() === 0 ? dayLabel(t) : String(d.getUTCHours()).padStart(2, '0');
+    s += `<text x="${x(t).toFixed(1)}" y="${H - 5}" fill="#b9cad8" font-size="10" text-anchor="middle">${lab}</text>`;
   });
-  const avg = (a, f) => { const v = vals(a, f); return v.length ? Math.round((v.reduce((s, x) => s + x, 0) / v.length) * 10) / 10 : null; };
-  const mx = (a, f) => { const v = vals(a, f); return v.length ? Math.max(...v) : null; };
-  const sum = (a, f) => Math.round(vals(a, f).reduce((s, x) => s + x, 0) * 100) / 100;
-  const histRows = [...groups.entries()].map(([k, a]) => {
-    let sx = 0, sy = 0, n = 0;
-    a.forEach((x) => { if (x.wind_dir_deg == null) return; const w = Math.max(x.wind_avg_kmh || 0, 0.1), t = (x.wind_dir_deg * Math.PI) / 180; sx += w * Math.sin(t); sy += w * Math.cos(t); n += 1; });
-    return {
-      time_local: k, period_end: wx.fromMs(wx.toMs(k) + 900e3), readings: a.length, hist: true,
-      weight: a.every((x) => x.source === 'Console download') ? 1 : 0.5,
-      temp_c: avg(a, 'temp_c'), dew_point_c: avg(a, 'dew_point_c'), wind_chill_c: avg(a, 'wind_chill_c'), rh_pct: avg(a, 'rh_pct'), pressure_hpa: avg(a, 'pressure_hpa'),
-      wind_avg_kmh: avg(a, 'wind_avg_kmh'), wind_gust_kmh: mx(a, 'wind_gust_kmh'),
-      wind_dir_deg: n ? Math.round(((Math.atan2(sx, sy) * 180) / Math.PI + 360) % 360) : null,
-      precip_mm: sum(a, 'precip_mm'), doubtful_mm: sum(a.filter((x) => x.precip_quality === 'dudosa'), 'precip_mm'),
-    };
+  s += body(x, y) + '<g class="mark"></g></svg>';
+  el.innerHTML = s;
+  el._tip = tip ? { ...tip, a, end, W, L, R, T, B, H, x, y } : null;
+}
+function linePath(rows, k, x, y) {
+  let d = '', prev = null;
+  rows.forEach((r) => {
+    const t = toMs(r.time_local);
+    if (r[k] == null) { prev = null; return; }
+    d += `${prev == null || t - prev > 45 * 60e3 ? 'M' : 'L'}${x(t).toFixed(1)} ${y(r[k]).toFixed(1)} `;
+    prev = t;
   });
-  const bins = histRows.concat(liveRows).sort((x, y) => (x.time_local < y.time_local ? -1 : x.time_local > y.time_local ? 1 : 0));
-
-  // The charts show the whole chosen period (full operational days).
-  D.chartWindow = { from: main.from, to: main.chart_to };
-  const cw = D.chartWindow;
-  D.chartRows = bins.filter((x) => x.period_end > cw.from && x.time_local <= cw.to);
-
-  // Hourly precipitation in the window
+  return d;
+}
+function scale(vals, minSpan, floor0) {
+  const v = vals.filter((n) => n != null);
+  if (!v.length) return [0, 1];
+  let lo = Math.min(...v), hi = Math.max(...v);
+  if (floor0) lo = 0;
+  if (hi - lo < minSpan) { const m = (hi + lo) / 2; lo = floor0 ? 0 : m - minSpan / 2; hi = floor0 ? minSpan : m + minSpan / 2; }
+  return [lo, hi];
+}
+function tempChart(el, rows, a, end, h) {
+  const [lo, hi] = scale(rows.map((r) => r.temp_c), 4);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'temp_c', x, y)}" fill="none" stroke="#ffb4a8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`,
+    { rows, dots: [['temp_c', '#ffb4a8']], html: (r) => `<b>${nf(r.temp_c)} °C</b>` + (r.wind_chill_c != null && r.wind_chill_c < r.temp_c - 0.4 ? `<br>Sensación ${nf(r.wind_chill_c)} °C` : '') });
+}
+function windChart(el, rows, a, end, h) {
+  const [lo, hi] = scale(rows.map((r) => r.wind_gust_kmh).concat(rows.map((r) => r.wind_avg_kmh)), 20, true);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'wind_gust_kmh', x, y)}" fill="none" stroke="#2f86c8" stroke-width="1.8"/><path d="${linePath(rows, 'wind_avg_kmh', x, y)}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>`,
+    { rows, dots: [['wind_gust_kmh', '#2f86c8'], ['wind_avg_kmh', '#ffffff']], html: (r) => `<b>${nf(r.wind_avg_kmh, 0)} km/h</b> ${r.wind_avg_kmh >= 1 ? compassName(r.wind_dir_deg) : 'calma'}<br>Ráfaga ${nf(r.wind_gust_kmh)} km/h` });
+}
+function pressChart(el, rows, a, end, h) {
+  const [lo, hi] = scale(rows.map((r) => r.pressure_hpa), 4);
+  frame(el, a, end, lo, hi, h, (x, y) => `<path d="${linePath(rows, 'pressure_hpa', x, y)}" fill="none" stroke="#c9a7ff" stroke-width="2.5" stroke-linejoin="round"/>`,
+    { rows, dots: [['pressure_hpa', '#c9a7ff']], html: (r) => `<b>${nf(r.pressure_hpa)} hPa</b>` });
+}
+function rainChart(el, rows, a, end, h) {
   const hours = new Map();
-  for (let t = Math.floor(wx.toMs(cw.from) / 3600e3) * 3600e3; t <= wx.toMs(cw.to); t += 3600e3) { const h = wx.fromMs(t); hours.set(h, { day: h, precip_mm: 0, doubtful_mm: 0 }); }
-  D.chartRows.forEach((r) => { const h = hours.get(r.time_local.slice(0, 13) + ':00'); if (h) { h.precip_mm += r.precip_mm || 0; h.doubtful_mm += r.doubtful_mm || 0; } });
-  D.precipHourly = [...hours.values()];
-
-  // Daily precipitation over the range
-  const obsDay = (t) => wx.fromMs(wx.toMs(t) - 8 * 3600e3).slice(0, 10);
-  const days = new Map();
-  for (let t = wx.toMs(obsDay(main.from) + ' 00:00'); t <= wx.toMs(obsDay(main.to) + ' 00:00'); t += 86400e3) { const k = wx.fromMs(t).slice(0, 10); days.set(k, { day: k, precip_mm: 0, doubtful_mm: 0 }); }
-  sel.forEach((x) => { const o = days.get(obsDay(x.time_local)); if (o) { o.precip_mm += x.precip_mm || 0; if (x.precip_quality === 'dudosa') o.doubtful_mm += x.precip_mm || 0; } });
-  D.precipDays = [...days.values()].map((o) => ({ ...o, precip_mm: Math.round(o.precip_mm * 100) / 100, doubtful_mm: Math.round(o.doubtful_mm * 100) / 100 }));
-
-  // Wind roses
-  const inBins = (r) => bins.filter((x) => x.period_end > r.from && x.time_local <= r.to);
-  // The rose covers the same chosen period as the rest of the page.
-  D.rwindow = { from: main.from, to: main.to };
-  D.rose = wx.rose(inBins(D.rwindow), p.rosefield);
-  D.roseCmp = p.cpreset === 'none' ? [] : wx.rose(inBins(cmp), p.rosefield);
-  const calm = (rows) => { const c = rows.find((x) => x.sector === 'Calm'); return c ? c.pct : null; };
-  D.roseStats = { main: calm(D.rose), cmp: calm(D.roseCmp) };
+  rows.forEach((r) => { if (r.precip_mm) { const k = Math.floor(toMs(r.time_local) / HOUR) * HOUR; hours.set(k, (hours.get(k) || 0) + r.precip_mm); } });
+  const [lo, hi] = scale([...hours.values()], 2, true);
+  frame(el, a, end, lo, hi, h, (x, y) => [...hours.entries()].map(([t, v]) => {
+    const xa = x(t) + 1, w = Math.max(2, x(t + HOUR) - x(t) - 2);
+    return `<rect x="${xa.toFixed(1)}" y="${y(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(y(0) - y(v)).toFixed(1)}" rx="1.5" fill="#4fc3f7"/>`;
+  }).join(''), { hours, html: null });
 }
+
+// ---------- Tap a chart to read its values ----------
+function showTip(el, clientX) {
+  const m = el._tip, svg = el.querySelector('svg');
+  if (!m || !svg) return;
+  const box = svg.getBoundingClientRect(), sx = ((clientX - box.left) / box.width) * m.W;
+  const t = m.a + ((sx - m.L) / (m.W - m.L - m.R)) * (m.end - m.a);
+  let html = '', at = null, dots = '';
+  if (m.hours) {
+    const k = Math.floor(t / HOUR) * HOUR, v = m.hours.get(k) || 0;
+    at = k + HOUR / 2;
+    html = `<span class="t">${dayLabel(k)} ${fromMs(k).slice(11, 16)}–${fromMs(k + HOUR).slice(11, 16)}</span><br><b>${nf(v)} mm</b>`;
+  } else {
+    let best = null, bd = Infinity;
+    m.rows.forEach((r) => { const d = Math.abs(toMs(r.time_local) - t); if (d < bd) { bd = d; best = r; } });
+    if (!best || bd > 45 * 60e3) { hideTips(); return; }
+    at = toMs(best.time_local);
+    html = `<span class="t">${when(best.time_local)}</span><br>` + m.html(best);
+    m.dots.forEach(([k, c]) => { if (best[k] != null) dots += `<circle cx="${m.x(at).toFixed(1)}" cy="${m.y(best[k]).toFixed(1)}" r="4.5" fill="${c}" stroke="#0b1b29" stroke-width="2"/>`; });
+  }
+  const px = m.x(at);
+  svg.querySelector('.mark').innerHTML = `<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${m.T}" y2="${m.H - m.B}" stroke="#d6e3ee" stroke-width="1" stroke-dasharray="3 3"/>` + dots;
+  document.querySelectorAll('.tip').forEach((n) => { if (n.parentNode !== el) n.remove(); });
+  document.querySelectorAll('.plot').forEach((p) => { if (p !== el) { const g = p.querySelector('.mark'); if (g) g.innerHTML = ''; } });
+  let tip = el.querySelector('.tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; el.append(tip); }
+  tip.innerHTML = html;
+  // Keep the card beside the marker, inside the chart.
+  const xPx = (px / m.W) * box.width, w = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(box.width - w, xPx < box.width / 2 ? xPx + 10 : xPx - w - 10)) + 'px';
+}
+function hideTips() {
+  document.querySelectorAll('.tip').forEach((n) => n.remove());
+  document.querySelectorAll('.plot .mark').forEach((g) => { g.innerHTML = ''; });
+}
+document.querySelectorAll('.plot').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => { el._down = true; showTip(el, e.clientX); });
+  el.addEventListener('pointermove', (e) => { if (el._down || e.pointerType === 'mouse') showTip(el, e.clientX); });
+  ['pointerup', 'pointercancel'].forEach((n) => el.addEventListener(n, () => { el._down = false; }));
+  el.addEventListener('pointerleave', (e) => { el._down = false; if (e.pointerType === 'mouse') hideTips(); });
+});
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.plot')) hideTips(); });
 
 // ---------- Drawing ----------
-const get = (path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), D);
-const emptyMsg = (el, text) => { const d = document.createElement('div'); d.className = 'wx-empty'; d.textContent = text; el.append(d); };
-
-function drawRose(el, which) {
-  el.replaceChildren();
-  const rows = which === 'main' ? D.rose : D.roseCmp;
-  const total = rows.reduce((s, r) => s + r.readings, 0);
-  if (!total) { emptyMsg(el, 'Sin lecturas en este rango'); return; }
-  const petal = (data) => { const t = {}; (data || []).forEach((r) => { if (r.sector !== 'Calm') t[r.sector] = (t[r.sector] || 0) + r.pct; }); return Math.max(0, ...Object.values(t)); };
-  const maxPct = Math.max(petal(D.rose), petal(D.roseCmp)) || 1;
-  const step = Math.max(1, d3.tickStep(0, maxPct, 3));
-  const top = Math.ceil(maxPct / step) * step;
-  const W = Math.min(el.clientWidth || 240, 240);
-  const R = W / 2 - 16, r0 = 11;
-  const rs = d3.scaleLinear().domain([0, top]).range([r0, R]);
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', W).attr('viewBox', `0 0 ${W} ${W}`).style('margin', '0 auto').attr('role', 'img')
-    .attr('aria-label', 'Rosa de vientos con la proporción del tiempo por dirección y rango de velocidad');
-  const g = svg.append('g').attr('transform', `translate(${W / 2},${W / 2})`);
-  for (let v = step; v <= top; v += step) g.append('circle').attr('r', rs(v)).attr('fill', 'none').style('stroke', 'var(--grid)');
-  g.append('text').attr('x', W / 2 - 1).attr('y', W / 2 - 1).attr('text-anchor', 'end').text('anillo ' + step + '%');
-  wx.PTS.forEach((p, i) => {
-    if (i % 2) return;
-    const ang = (i * 22.5 - 90) * Math.PI / 180;
-    g.append('line').attr('x1', r0 * Math.cos(ang)).attr('y1', r0 * Math.sin(ang)).attr('x2', R * Math.cos(ang)).attr('y2', R * Math.sin(ang)).style('stroke', 'var(--grid)');
-    if (i % 4 === 0) g.append('text').attr('x', (R + 8) * Math.cos(ang)).attr('y', (R + 8) * Math.sin(ang)).attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').text(p);
-  });
-  const arc = d3.arc();
-  const half = (11.25 - 1.2) * Math.PI / 180;
-  const tip = document.createElement('div'); tip.className = 'wx-tip'; tip.hidden = true; el.append(tip);
-  const cum = {};
-  rows.filter((r) => r.sector !== 'Calm').forEach((r) => {
-    const bi = wx.BINS.findIndex((x) => x[2] === r.speed_band);
-    const c0 = cum[r.sector] || 0, c1 = c0 + r.pct;
-    cum[r.sector] = c1;
-    if (!r.pct) return;
-    const mid = r.sector_deg * Math.PI / 180;
-    g.append('path').attr('d', arc({ innerRadius: rs(c0), outerRadius: rs(c1), startAngle: mid - half, endAngle: mid + half }))
-      .style('fill', wx.BAND_COLORS[bi]).style('stroke', 'var(--panel)').style('stroke-width', 0.5)
-      .on('pointerenter pointermove', (ev) => {
-        tip.replaceChildren();
-        const lines = [`Del ${r.sector}, ${r.speed_band} km/h`, `${wx.fmt(r.pct, '1')}% del tiempo`, `Todas las velocidades del ${r.sector}: ${wx.fmt(rows.filter((x) => x.sector === r.sector).reduce((t, x) => t + x.pct, 0), '1')}%`];
-        lines.forEach((t) => { const d = document.createElement('div'); d.textContent = t; tip.append(d); });
-        tip.hidden = false;
-        const box = el.getBoundingClientRect();
-        let x = ev.clientX - box.left + 12; const y = ev.clientY - box.top + 12;
-        if (x + tip.offsetWidth > box.width) x = ev.clientX - box.left - tip.offsetWidth - 12;
-        tip.style.left = Math.max(0, x) + 'px'; tip.style.top = y + 'px';
-      })
-      .on('pointerleave', () => { tip.hidden = true; });
-  });
-  const calm = rows.find((r) => r.sector === 'Calm');
-  g.append('circle').attr('r', r0 - 2).style('fill', 'var(--panel)').style('stroke', 'var(--axis)');
-  g.append('text').attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').text(calm ? Math.round(calm.pct) + '%' : '');
+const $ = (id) => document.getElementById(id);
+function drawCompass(deg) {
+  let s = '<circle cx="60" cy="60" r="52" fill="none" stroke="#2c4a63" stroke-width="8"/>';
+  [['N', 60, 20], ['E', 104, 64], ['S', 60, 110], ['O', 16, 64]].forEach(([l, x, y]) => { s += `<text x="${x}" y="${y}" text-anchor="middle" fill="#b9cad8" font-size="11">${l}</text>`; });
+  if (deg != null) s += `<g transform="rotate(${deg} 60 60)"><path d="M60 6 L70 28 L50 28 Z" fill="#4fc3f7"/></g>`;
+  s += `<text x="60" y="67" text-anchor="middle" fill="#fff" font-size="20" font-family="Oswald, Arial Narrow, sans-serif">${compassName(deg) || 'Calma'}</text>`;
+  $('compass').innerHTML = s;
+  $('compass').setAttribute('aria-label', deg != null ? 'Viento del ' + compassName(deg) : 'Sin dirección');
 }
-
-const CHARTS = {
-  temp: { label: 'Temperatura y punto de rocío en el tiempo, en grados Celsius', zero: 0, series: [{ key: 'temp_c', label: 'Temperatura', unit: ' °C' }, { key: 'dew_point_c', label: 'Punto de rocío', unit: ' °C' }] },
-  wind: { label: 'Velocidad y dirección del viento y ráfagas en el tiempo, en km/h', floor0: true, series: [{ key: 'wind_avg_kmh', label: 'Promedio y dirección', unit: ' km/h', arrows: true }, { key: 'wind_gust_kmh', label: 'Ráfaga', unit: ' km/h', dots: true, hex: '#d62828' }] },
-  pressure: { label: 'Presión barométrica en el tiempo, en milibares', series: [{ key: 'pressure_hpa', label: 'Presión', unit: ' mb' }] },
-};
-
-// Date strip under the 12-hour charts: alternating blue/grey per day with "dd de mes", and arrows that move the window 6 hours.
-function wxDayStrip(svg, H, W, ml, mr, segs) {
-  const g = svg.append('g');
-  segs.forEach(({ t, xa, xb }) => {
-    const dt = new Date(t);
-    g.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', H - 17).attr('height', 16).style('fill', Math.round(t / 86400e3) % 2 ? '#b9d3ee' : '#e1e4e8');
-    if (xb - xa >= 54) g.append('text').attr('x', (xa + xb) / 2).attr('y', H - 5).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', 'var(--fg)')
-      .text(`${String(dt.getUTCDate()).padStart(2, '0')} de ${wx.MONTHS[dt.getUTCMonth()]}`);
-  });
-  const r = D.ranges.main;
-  [[-1, ml, '◀', r.prev], [1, W - mr - 20, '▶', r.next]].forEach(([dir, ax, sym, can]) => {
-    const b = g.append('g').style('cursor', can ? 'pointer' : 'default').style('opacity', can ? 1 : 0.3)
-      .attr('role', 'button').attr('aria-label', dir < 0 ? 'Período anterior' : 'Período siguiente');
-    b.append('rect').attr('x', ax).attr('y', H - 17).attr('width', 20).attr('height', 16).attr('rx', 3).style('fill', '#2f74c0');
-    b.append('text').attr('x', ax + 10).attr('y', H - 5).attr('text-anchor', 'middle').style('fill', '#fff').style('font-size', '10px').text(sym);
-    if (can) b.on('click', () => setParams({ off: Math.max(0, (+S.params.off || 0) - dir) }));
-  });
-}
-
-function drawLine(el, rows, cfg) {
-  el.replaceChildren();
-  const W = Math.max(el.clientWidth || 320, 200), H = 214;
-  const pts = rows.map((r) => ({ t: wx.toMs(r.time_local), r })).filter((d) => !isNaN(d.t));
-  const series = cfg.series.filter((s) => pts.some((d) => d.r[s.key] != null));
-  if (!pts.length || !series.length) { emptyMsg(el, 'Sin lecturas en este rango'); return; }
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', cfg.label);
-  let yd = d3.extent(pts.flatMap((d) => series.map((s) => d.r[s.key]).filter((v) => v != null)));
-  if (cfg.zero != null) yd = [Math.min(yd[0], cfg.zero), Math.max(yd[1], cfg.zero)];
-  if (cfg.floor0) yd[0] = 0;
-  if (yd[0] === yd[1]) yd = [yd[0] - 1, yd[1] + 1];
-  const y = d3.scaleLinear().domain(yd).range([H - 38, 8]).nice(5);
-  const ya = svg.append('g').call(d3.axisLeft(y).ticks(5));
-  let wl = 0; ya.selectAll('text').each(function () { wl = Math.max(wl, this.getComputedTextLength()); });
-  const m = { l: wl + 12, r: 10 };
-  ya.attr('transform', `translate(${m.l},0)`);
-  const x = d3.scaleUtc().domain(cfg.xDomain || d3.extent(pts, (d) => d.t)).range([m.l, W - m.r]);
-  if (+x.domain()[0] === +x.domain()[1]) x.domain([+x.domain()[0] - 3600e3, +x.domain()[1] + 3600e3]);
-  svg.append('g').attr('class', 'wx-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.r - m.l)).tickFormat(''));
-  const nx = Math.max(2, Math.floor((W - m.l) / 90));
-  svg.append('g').attr('transform', `translate(0,${H - 38})`).call(d3.axisBottom(x).ticks(nx).tickFormat((d) => wx.fromMs(+d).slice(11, 16)));
-  const [d0, d1] = x.domain().map(Number);
-  const bands = svg.insert('g', ':first-child');
-  for (let t = Math.floor(d0 / 3600e3) * 3600e3; t < d1; t += 3600e3) {
-    if (new Date(t).getUTCHours() % 2) continue;
-    const xa = x(Math.max(t, d0)), xb = x(Math.min(t + 3600e3, d1));
-    bands.append('rect').attr('x', xa).attr('width', Math.max(0, xb - xa)).attr('y', 8).attr('height', H - 46).style('fill', 'var(--band)');
-  }
-  if (cfg.xDomain) {
-    const segs = [];
-    // One band per operational day (08:00 to 07:59), labelled with the date it starts.
-    for (let t = Math.floor((d0 - 8 * 3600e3) / 86400e3) * 86400e3 + 8 * 3600e3; t < d1; t += 86400e3) segs.push({ t, xa: x(Math.max(t, d0)), xb: x(Math.min(t + 86400e3, d1)) });
-    wxDayStrip(svg, H, W, m.l, m.r, segs);
-  }
-  if (cfg.zero != null && y.domain()[0] < cfg.zero && y.domain()[1] > cfg.zero) {
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(cfg.zero)).attr('y2', y(cfg.zero)).style('stroke', 'var(--ref)').style('stroke-dasharray', '4 3');
-  }
-  series.forEach((s, si) => {
-    const color = s.hex || COLORS[si % COLORS.length];
-    if (s.arrows) {
-      const ga = svg.append('g');
-      pts.filter((d) => d.r[s.key] != null).forEach((d) => {
-        const dir = d.r.wind_dir_deg;
-        const gx = ga.append('g').attr('transform', `translate(${x(d.t)},${y(d.r[s.key])})`);
-        if (dir == null) gx.append('circle').attr('r', 2).style('fill', color);
-        else gx.append('path').attr('d', 'M0,-5.5L3.5,4L0,2L-3.5,4Z').attr('transform', `rotate(${(dir + 180) % 360})`).style('fill', color);
-      });
-      return;
-    }
-    if (s.dots) {
-      svg.append('g').selectAll('circle').data(pts.filter((d) => d.r[s.key] != null)).join('circle')
-        .attr('cx', (d) => x(d.t)).attr('cy', (d) => y(d.r[s.key])).attr('r', 2).style('fill', color);
-      return;
-    }
-    const withGaps = [];
-    pts.forEach((d, i) => { if (i && d.t - pts[i - 1].t > 3 * 3600e3) withGaps.push({ t: d.t, r: {}, gap: true }); withGaps.push(d); });
-    const line = d3.line().defined((d) => d.r[s.key] != null && !d.gap).x((d) => x(d.t)).y((d) => y(d.r[s.key]));
-    svg.append('path').datum(withGaps).attr('d', line).attr('fill', 'none').style('stroke', color).style('stroke-width', 1.5);
-    const ok = (d) => d && d.r[s.key] != null && !d.gap;
-    const lone = withGaps.filter((d, i) => ok(d) && !ok(withGaps[i - 1]) && !ok(withGaps[i + 1]));
-    svg.append('g').selectAll('circle').data(lone).join('circle').attr('cx', (d) => x(d.t)).attr('cy', (d) => y(d.r[s.key])).attr('r', 2.5).style('fill', color);
-  });
-  if (series.length > 1) {
-    const lg = svg.append('g').attr('transform', `translate(${m.l + 4},12)`);
-    let lx = 0;
-    series.forEach((s, si) => {
-      const color = s.hex || COLORS[si % COLORS.length];
-      if (s.arrows) lg.append('path').attr('d', 'M0,-5.5L3.5,4L0,2L-3.5,4Z').attr('transform', `translate(${lx + 5},-6) rotate(90) scale(0.8)`).style('fill', color);
-      else if (s.dots) lg.append('circle').attr('cx', lx + 5).attr('cy', -5.5).attr('r', 2.5).style('fill', color);
-      else lg.append('rect').attr('x', lx).attr('y', -7).attr('width', 10).attr('height', 3).style('fill', color);
-      const t = lg.append('text').attr('x', lx + 14).attr('y', -3).text(s.label);
-      lx += 24 + t.node().getComputedTextLength();
-    });
-  }
-  const tip = document.createElement('div'); tip.className = 'wx-tip'; tip.hidden = true; el.append(tip);
-  const hl = svg.append('line').attr('y1', 8).attr('y2', H - 38).style('stroke', 'var(--ref)').style('visibility', 'hidden');
-  const bis = d3.bisector((d) => d.t).center;
-  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - 38).attr('fill', 'transparent')
-    .on('pointermove', (ev) => {
-      const [mx] = d3.pointer(ev);
-      const d = pts[bis(pts, x.invert(mx))];
-      if (!d) return;
-      hl.attr('x1', x(d.t)).attr('x2', x(d.t)).style('visibility', 'visible');
-      tip.replaceChildren();
-      const h = document.createElement('div'); h.textContent = wx.fmt(d.r.time_local, 'time') + (d.r.hist ? `–${d.r.period_end.slice(11)} promedio` : ''); tip.append(h);
-      series.forEach((s) => { const l = document.createElement('div'); const v = d.r[s.key]; l.textContent = `${s.label}: ${v == null ? '—' : wx.fmt(v, '1') + (s.unit || '')}`; tip.append(l); if (s.arrows && d.r.wind_dir_deg != null) { const l2 = document.createElement('div'); l2.textContent = `Dirección: del ${wx.compass(d.r.wind_dir_deg)} (${Math.round(d.r.wind_dir_deg)}°)`; tip.append(l2); } });
-      tip.hidden = false;
-      const px = (x(d.t) / W) * el.clientWidth;
-      tip.style.left = (px + tip.offsetWidth + 14 > el.clientWidth ? px - tip.offsetWidth - 10 : px + 10) + 'px';
-      tip.style.top = '8px';
-    })
-    .on('pointerleave', () => { tip.hidden = true; hl.style('visibility', 'hidden'); });
-}
-
-function drawBars(el, rows, opts = {}) {
-  el.replaceChildren();
-  if (!rows.length) { emptyMsg(el, 'Sin lecturas en este rango'); return; }
-  const W = Math.max(el.clientWidth || 320, 200), H = opts.strip ? 214 : 200, bot = opts.strip ? 38 : 24;
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Precipitación en milímetros');
-  const y = d3.scaleLinear().domain([0, Math.max(1, d3.max(rows, (r) => r.precip_mm) * (opts.values ? 1.2 : 1))]).nice(4).range([H - bot, 8]);
-  const ya = svg.append('g').call(d3.axisLeft(y).ticks(4));
-  let wl = 0; ya.selectAll('text').each(function () { wl = Math.max(wl, this.getComputedTextLength()); });
-  const ml = wl + 12, mr = 10;
-  ya.attr('transform', `translate(${ml},0)`);
-  svg.append('g').attr('class', 'wx-grid').attr('transform', `translate(${ml},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - mr - ml)).tickFormat(''));
-  const x = d3.scaleBand().domain(rows.map((r) => r.day)).range([ml, W - mr]).padding(0.2);
-  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - ml) / 60))));
-  svg.append('g').attr('transform', `translate(0,${H - bot})`).call(d3.axisBottom(x).tickValues(rows.map((r) => r.day).filter((_, i) => i % every === 0))
-    .tickFormat((d) => (d.length > 10 ? d.slice(11, 16) : wx.fmt(d + ' 00:00', 'time').replace(' 00:00', ''))));
-  const gapHalf = (x.step() - x.bandwidth()) / 2;
-  svg.insert('g', ':first-child').selectAll('rect').data(rows.filter((r) => r.day.length > 10 && +r.day.slice(11, 13) % 2 === 0)).join('rect')
-    .attr('x', (r) => x(r.day) - gapHalf).attr('width', x.step()).attr('y', 8).attr('height', H - bot - 8).style('fill', 'var(--band)');
-  if (opts.strip) {
-    const segs = [];
-    rows.forEach((r) => { const k = wx.fromMs(wx.toMs(r.day) - 8 * 3600e3).slice(0, 10), s = segs[segs.length - 1]; if (s && s.k === k) s.last = r.day; else segs.push({ k, first: r.day, last: r.day }); });
-    wxDayStrip(svg, H, W, ml, mr, segs.map((s) => ({ t: wx.toMs(s.k + ' 00:00') + 8 * 3600e3, xa: Math.max(ml, x(s.first) - gapHalf), xb: Math.min(W - mr, x(s.last) + x.bandwidth() + gapHalf) })));
-  }
-  const tip = document.createElement('div'); tip.className = 'wx-tip'; tip.hidden = true; el.append(tip);
-  svg.append('g').selectAll('rect').data(rows).join('rect')
-    .attr('x', (r) => x(r.day)).attr('width', x.bandwidth()).attr('y', (r) => y(r.precip_mm)).attr('height', (r) => y(0) - y(r.precip_mm)).style('fill', COLORS[0])
-    .on('pointerenter pointermove', (ev, r) => {
-      tip.replaceChildren();
-      const lines = [r.day.length > 10 ? 'Hora de las ' + wx.fmt(r.day, 'time') : wx.fmt(r.day + ' 00:00', 'time').replace(' 00:00', ''), `${wx.fmt(r.precip_mm, '2')} mm`];
-      if (r.doubtful_mm) lines.push(`${wx.fmt(r.doubtful_mm, '2')} mm marcados como dudosos`);
-      lines.forEach((t) => { const d = document.createElement('div'); d.textContent = t; tip.append(d); });
-      tip.hidden = false;
-      const px = ((x(r.day) + x.bandwidth() / 2) / W) * el.clientWidth;
-      tip.style.left = (px + tip.offsetWidth + 14 > el.clientWidth ? px - tip.offsetWidth - 10 : px + 10) + 'px';
-      tip.style.top = '8px';
-    })
-    .on('pointerleave', () => { tip.hidden = true; });
-  if (opts.values && x.bandwidth() >= 22) {
-    svg.append('g').selectAll('text').data(rows.filter((r) => r.precip_mm > 0)).join('text')
-      .attr('x', (r) => x(r.day) + x.bandwidth() / 2).attr('y', (r) => y(r.precip_mm) - 4).attr('text-anchor', 'middle').style('fill', 'var(--fg)').text((r) => wx.fmt(r.precip_mm, '1'));
-  }
-}
-
-const SRC = { 'WeatherLink API': 'API WeatherLink' };
-function drawTable() {
-  const tb = document.getElementById('tbody');
-  const cols = [['time_local','text'],['temp_c','1'],['dew_point_c','1'],['wind_chill_c','1'],['rh_pct','0'],['pressure_hpa','1'],['wind_avg_kmh','1'],['wind_gust_kmh','1'],['wind_dir_deg','1'],['dir_compass','text'],['precip_mm','2'],['precip_quality','text'],['source','text'],['note','text']];
-  const frag = document.createDocumentFragment();
-  let day = null;
-  D.tableRows.slice(0, S.tableLimit).forEach((r) => {
-    // Standard station data: a date row at each calendar day (midnight to midnight).
-    const d = String(r.time_local).slice(0, 10);
-    if (d !== day) { day = d; const hr = document.createElement('tr'); hr.className = 'wx-day'; const td0 = document.createElement('td'); td0.colSpan = cols.length; td0.textContent = (() => { const t = new Date(wx.toMs(d + ' 00:00')); return `${t.getUTCDate()} ${wx.MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}`; })(); hr.append(td0); frag.append(hr); }
-    const tr = document.createElement('tr');
-    cols.forEach(([k, f], i) => {
-      const td = document.createElement('td'); const v = r[k];
-      td.textContent = v == null || v === '' ? '' : k === 'source' ? (SRC[v] || String(v)) : f === 'text' ? String(v) : wx.fmt(v, f);
-      if (i >= 11) td.className = k === 'note' ? 'wx-note wx-l' : 'wx-l';
-      tr.append(td);
-    });
-    frag.append(tr);
-  });
-  tb.replaceChildren(frag);
-  document.getElementById('more').hidden = D.tableRows.length <= S.tableLimit;
-}
-
-// Temperature bars: current, high and low as vertical bars from 0 °C.
-function wxTempBars(el, items) {
-  el.replaceChildren();
-  const ok = items.filter((d) => d.v != null);
-  if (!ok.length) { const d = document.createElement('div'); d.className = 'wx-empty'; d.style.minHeight = '120px'; d.textContent = 'Sin lecturas'; el.append(d); return; }
-  const W = Math.max(el.clientWidth || 300, 200), H = 160, top = 10, bot = 38;
-  // Symmetric scale so 0 °C sits in the middle of the tile, however warm or cold it is.
-  const m = Math.ceil(Math.max(5, ...ok.map((d) => Math.abs(d.v))) / 5) * 5;
-  const y = d3.scaleLinear().domain([-m, m]).range([H - bot, top]);
-  const x = d3.scaleBand().domain(items.map((d) => d.label)).range([0, W]).paddingInner(0.35).paddingOuter(0.5);
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-    .attr('aria-label', items.map((d) => `${d.label} ${wx.fmt(d.v, '1')} °C`).join(', '));
-  svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(0)).attr('y2', y(0)).style('stroke', '#9aa1a9').style('stroke-dasharray', '4 3');
-  svg.append('text').attr('x', 0).attr('y', y(0) - 3).style('font-size', '11px').style('fill', '#8a9099').text('0 °C');
-  items.forEach((d) => {
-    const cx = x(d.label) + x.bandwidth() / 2;
-    if (d.v != null) {
-      const y0 = y(0), y1 = y(d.v);
-      svg.append('rect').attr('x', x(d.label)).attr('width', x.bandwidth()).attr('y', Math.min(y0, y1)).attr('height', Math.max(1.5, Math.abs(y1 - y0))).attr('rx', 2).style('fill', d.color);
-    }
-    const t1 = svg.append('text').attr('x', cx).attr('y', H - bot + 15).attr('text-anchor', 'middle').style('font-size', '12px').style('fill', 'currentColor');
-    t1.append('tspan').text(d.label + ' ');
-    t1.append('tspan').style('font-weight', '600').text(wx.fmt(d.v, '1') + ' °C');
-    svg.append('text').attr('x', cx).attr('y', H - bot + 31).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#8a9099').text(d.t ? wx.fmt(d.t, d.tfmt || 'hm') : '');
-  });
-}
-
-// Wind compass: pointer on the rim at the direction the wind comes from, pointing inward; speed in the center.
-window.wxCompass = function (el, d) {
-  el.replaceChildren();
-  if (d.speed == null) { const e = document.createElement('div'); e.className = 'wx-empty'; e.style.minHeight = '120px'; e.textContent = 'Sin lecturas'; el.append(e); return; }
-  const S = 132, c = S / 2, R = 50;
-  const svg = d3.select(el).append('svg').attr('width', '100%').style('max-width', S + 'px').attr('viewBox', `0 0 ${S} ${S}`).style('display', 'block').style('margin', '4px auto 0')
-    .attr('role', 'img').attr('aria-label', `Viento ${wx.fmt(d.speed, '1')} km/h` + (d.dir != null ? ` del ${wx.compass(d.dir)}` : ''));
-  const g = svg.append('g').attr('transform', `translate(${c},${c})`);
-  g.append('circle').attr('r', R).attr('fill', d.fill || 'none').style('stroke', d.rim || '#c9ced4').style('stroke-width', 1.5);
-  for (let a = 0; a < 360; a += 22.5) {
-    const t = (a - 90) * Math.PI / 180, major = a % 90 === 0, r1 = R - (major ? 7 : 4);
-    g.append('line').attr('x1', r1 * Math.cos(t)).attr('y1', r1 * Math.sin(t)).attr('x2', R * Math.cos(t)).attr('y2', R * Math.sin(t)).style('stroke', '#9aa1a9').style('stroke-width', major ? 1.5 : 1);
-  }
-  [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([l, a]) => {
-    const t = (a - 90) * Math.PI / 180;
-    g.append('text').attr('x', (R + 9) * Math.cos(t)).attr('y', (R + 9) * Math.sin(t)).attr('text-anchor', 'middle').attr('dominant-baseline', 'central').style('font-size', '11px').style('fill', '#8a9099').text(l);
-  });
-  if (d.dir != null) {
-    g.append('path').attr('d', `M0,${-R + 22}L-8,${-R + 3}L8,${-R + 3}Z`).attr('transform', `rotate(${d.dir})`).style('fill', d.color || '#2e7d4f');
-  }
-  g.append('text').attr('y', -2).attr('text-anchor', 'middle').attr('dominant-baseline', 'central').style('font-size', '22px').style('font-weight', d.weight || '300').style('fill', d.text || 'currentColor').text(wx.fmt(d.speed, '1'));
-  g.append('text').attr('y', 16).attr('text-anchor', 'middle').attr('dominant-baseline', 'central').style('font-size', '11px').style('fill', '#8a9099').text('km/h');
-};
-
-// Small precipitation bar chart for a scorecard.
-window.wxMiniBars = function (el, rows, opts = {}) {
-  el.replaceChildren();
-  if (!rows.length) return;
-  const W = Math.max(el.clientWidth || 160, 120), H = 84, top = 12, bot = 16;
-  const mx = Math.max(...rows.map((r) => r.v || 0));
-  const y = d3.scaleLinear().domain([0, Math.max(mx, 1)]).range([H - bot, top]);
-  const x = d3.scaleBand().domain(rows.map((r) => r.k)).range([0, W]).padding(0.2);
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('margin-top', '6px')
-    .attr('role', 'img').attr('aria-label', opts.aria || 'Precipitación');
-  svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(0)).attr('y2', y(0)).style('stroke', '#c9ced4');
-  svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(Math.max(mx, 1))).attr('y2', y(Math.max(mx, 1))).style('stroke', '#e6e9ec').style('stroke-dasharray', '3 3');
-  svg.append('text').attr('x', W).attr('y', top - 3).attr('text-anchor', 'end').style('font-size', '10px').style('fill', '#8a9099').text(wx.fmt(Math.max(mx, 1), '1') + ' mm');
-  rows.forEach((r) => {
-    if (r.v > 0) svg.append('rect').attr('x', x(r.k)).attr('width', x.bandwidth()).attr('y', y(r.v)).attr('height', Math.max(1, y(0) - y(r.v))).style('fill', '#2f74c0')
-      .append('title').text(`${r.label}: ${wx.fmt(r.v, '2')} mm`);
-  });
-  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor(W / 34))));
-  rows.forEach((r, i) => { if (i % every === 0) svg.append('text').attr('x', x(r.k) + x.bandwidth() / 2).attr('y', H - 3).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', '#8a9099').text(r.tick); });
-  if (!mx) svg.append('text').attr('x', W / 2).attr('y', (top + H - bot) / 2 + 4).attr('text-anchor', 'middle').style('font-size', '11px').style('fill', '#8a9099').text('Sin precipitación');
-};
-
-// Speedometer-style arc for relative humidity, 0–100 %: range min–max shaded, needle at the current value.
-window.wxGauge = function (el, d) {
-  el.replaceChildren();
-  if (d.v == null) { const e = document.createElement('div'); e.className = 'wx-empty'; e.style.minHeight = '100px'; e.textContent = 'Sin lecturas'; el.append(e); return; }
-  const W = 180, H = 124, cx = W / 2, cy = 84, R = 58, th = 12;
-  const ang = (p) => (-90 + 180 * Math.max(0, Math.min(100, p)) / 100) * Math.PI / 180;
-  const arc = d3.arc().innerRadius(R - th).outerRadius(R);
-  const svg = d3.select(el).append('svg').attr('width', '100%').style('max-width', W + 'px').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('margin', '4px auto 0')
-    .attr('role', 'img').attr('aria-label', `Humedad relativa ${wx.fmt(d.v, '0')} %`);
-  const g = svg.append('g').attr('transform', `translate(${cx},${cy})`);
-  g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(100) })).style('fill', '#e6e9ec');
-  if (d.lo != null && d.hi != null) g.append('path').attr('d', arc({ startAngle: ang(d.lo), endAngle: ang(d.hi) })).style('fill', '#a9c8ea');
-  [0, 25, 50, 75, 100].forEach((p) => {
-    const t = ang(p) - Math.PI / 2;
-    g.append('line').attr('x1', (R + 1) * Math.cos(t)).attr('y1', (R + 1) * Math.sin(t)).attr('x2', (R + 5) * Math.cos(t)).attr('y2', (R + 5) * Math.sin(t)).style('stroke', '#9aa1a9');
-  });
-  [[0, '0'], [50, '50'], [100, '100']].forEach(([p, l]) => {
-    const t = ang(p) - Math.PI / 2;
-    g.append('text').attr('x', (R + 8) * Math.cos(t)).attr('y', (R + 9) * Math.sin(t) + (p === 50 ? -2 : 4)).attr('text-anchor', p === 0 ? 'end' : p === 100 ? 'start' : 'middle').style('font-size', '10px').style('fill', '#8a9099').text(l);
-  });
-  const a = ang(d.v) - Math.PI / 2;
-  g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', (R - 3) * Math.cos(a)).attr('y2', (R - 3) * Math.sin(a)).style('stroke', '#2f74c0').style('stroke-width', 3).style('stroke-linecap', 'round');
-  g.append('circle').attr('r', 4.5).style('fill', '#2f74c0');
-  g.append('text').attr('y', 30).attr('text-anchor', 'middle').style('font-size', '22px').style('font-weight', '300').style('fill', 'currentColor').text(wx.fmt(d.v, '0') + ' %');
-};
-
-// Single bar for the range precipitation total; doubtful amount drawn lighter on top.
-window.wxOneBar = function (el, total, doubtful) {
-  el.replaceChildren();
-  if (total == null) { const e = document.createElement('div'); e.className = 'wx-empty'; e.style.minHeight = '110px'; e.textContent = 'Sin lecturas'; el.append(e); return; }
-  const W = 150, H = 128, top = 18, bot = 6, l = 30;
-  const y = d3.scaleLinear().domain([0, Math.max(10, total)]).nice(3).range([H - bot, top]);
-  const svg = d3.select(el).append('svg').attr('width', '100%').style('max-width', W + 'px').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('margin', '6px auto 0')
-    .attr('role', 'img').attr('aria-label', `Precipitación del rango ${wx.fmt(total, '1')} mm`);
-  y.ticks(3).forEach((t) => {
-    svg.append('line').attr('x1', l).attr('x2', W).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t ? '#e6e9ec' : '#c9ced4');
-    svg.append('text').attr('x', l - 5).attr('y', y(t) + 3).attr('text-anchor', 'end').style('font-size', '10px').style('fill', '#8a9099').text(wx.fmt(t, '0'));
-  });
-  const bw = 46, bx = l + (W - l - bw) / 2, d = Math.min(doubtful || 0, total);
-  if (total > 0) {
-    svg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(total - d)).attr('height', y(0) - y(total - d)).style('fill', '#2f74c0');
-    if (d > 0) svg.append('rect').attr('x', bx).attr('width', bw).attr('y', y(total)).attr('height', y(total - d) - y(total)).style('fill', '#a9c8ea');
-  }
-  svg.append('text').attr('x', bx + bw / 2).attr('y', y(total) - 5).attr('text-anchor', 'middle').style('font-size', '15px').style('font-weight', '600').style('fill', 'currentColor').text(wx.fmt(total, '1') + ' mm');
-};
-
-// Barometer dial, 980–1040 mb: needle at the value, shaded band for the min–max.
-window.wxBaro = function (el, d) {
-  el.replaceChildren();
-  if (d.v == null) { const e = document.createElement('div'); e.className = 'wx-empty'; e.style.minHeight = '100px'; e.textContent = 'Sin lecturas'; el.append(e); return; }
-  const LO = 980, HI = 1040, W = 180, H = 128, cx = W / 2, cy = 84, R = 58, th = 10;
-  const ang = (p) => (-120 + 240 * (Math.max(LO, Math.min(HI, p)) - LO) / (HI - LO)) * Math.PI / 180;
-  const arc = d3.arc().innerRadius(R - th).outerRadius(R);
-  const svg = d3.select(el).append('svg').attr('width', '100%').style('max-width', W + 'px').attr('viewBox', `0 0 ${W} ${H}`).style('display', 'block').style('margin', '4px auto 0')
-    .attr('role', 'img').attr('aria-label', `Presión ${wx.fmt(d.v, '1')} mb`);
-  const g = svg.append('g').attr('transform', `translate(${cx},${cy - 10})`);
-  g.append('path').attr('d', arc({ startAngle: ang(LO), endAngle: ang(HI) })).style('fill', '#ece8f3');
-  if (d.lo != null && d.hi != null) g.append('path').attr('d', arc({ startAngle: ang(d.lo), endAngle: ang(Math.max(d.hi, d.lo + 0.4)) })).style('fill', '#b7a6d6');
-  for (let p = LO; p <= HI; p += 5) {
-    const t = ang(p) - Math.PI / 2, major = p % 20 === 0;
-    g.append('line').attr('x1', (R + 1) * Math.cos(t)).attr('y1', (R + 1) * Math.sin(t)).attr('x2', (R + (major ? 6 : 3)) * Math.cos(t)).attr('y2', (R + (major ? 6 : 3)) * Math.sin(t)).style('stroke', '#9aa1a9');
-    if (major) g.append('text').attr('x', (R + 15) * Math.cos(t)).attr('y', (R + 15) * Math.sin(t) + 3).attr('text-anchor', 'middle').style('font-size', '9px').style('fill', '#8a9099').text(wx.fmt(p, '0'));
-  }
-  const a = ang(d.v) - Math.PI / 2;
-  g.append('line').attr('x1', -10 * Math.cos(a)).attr('y1', -10 * Math.sin(a)).attr('x2', (R - 2) * Math.cos(a)).attr('y2', (R - 2) * Math.sin(a)).style('stroke', '#5b3f99').style('stroke-width', 2.5).style('stroke-linecap', 'round');
-  g.append('circle').attr('r', 4.5).style('fill', '#5b3f99');
-  g.append('text').attr('y', 34).attr('text-anchor', 'middle').style('font-size', '20px').style('font-weight', '300').style('fill', 'currentColor').text(wx.fmt(d.v, '1'));
-  g.append('text').attr('y', 48).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', '#8a9099').text('mb');
-};
-
 function render() {
-  if (!S.raw) return;
-  const p = S.params;
-  document.querySelectorAll('[data-v]').forEach((el) => { el.textContent = wx.fmt(get(el.dataset.v), el.dataset.fmt); });
-  document.querySelectorAll('[data-compass]').forEach((el) => { const L = D.daylast || {}; wxCompass(el, { speed: L.wind_avg_kmh, dir: L.wind_dir_deg }); });
-  document.querySelectorAll('[data-gustcompass]').forEach((el) => { const g = D[el.dataset.gustcompass] || {}; wxCompass(el, { speed: g.gust_max, dir: g.gust_max_deg, color: '#d62828', rim: '#e8a3a3', fill: '#fdf3f3', text: '#b01f1f', weight: '400' }); });
-  document.querySelectorAll('[data-minibars]').forEach((el) => {
-    const rows = el.dataset.minibars === 'obshours' ? (D.obsHours || [])
-      : (D.precipDays || []).map((r) => ({ k: r.day, tick: String(+r.day.slice(8, 10)), label: wx.fmt(r.day + ' 08:00', 'time').replace(' 08:00', ''), v: r.precip_mm }));
-    wxMiniBars(el, rows);
-  });
-  document.querySelectorAll('[data-gauge]').forEach((el) => { const T = D.totals || {}; wxGauge(el, { v: (D.daylast || {}).rh_pct, lo: T.rh_min, hi: T.rh_max }); });
-  document.querySelectorAll('[data-onebar]').forEach((el) => { const T = D[el.dataset.onebar] || {}; wxOneBar(el, T.precip_mm, T.precip_doubtful_mm || 0); });
-  document.querySelectorAll('[data-baro]').forEach((el) => { const T = D.totals || {}; wxBaro(el, { v: (D.daylast || {}).pressure_hpa, lo: T.pressure_min, hi: T.pressure_max }); });
-  document.querySelectorAll('[data-tbars]').forEach((el) => {
-    const T = D.totals || {}, L = D.daylast || {};
-    wxTempBars(el, [
-      { label: 'Última', v: L.temp_c, t: L.time_local, tfmt: 'time', color: '#4a5560' },
-      { label: 'Máx.', v: T.temp_max, t: T.temp_max_time, tfmt: 'time', color: '#d62828' },
-      { label: 'Mín.', v: T.temp_min, t: T.temp_min_time, tfmt: 'time', color: '#2f74c0' },
-    ]);
-  });
-  document.querySelectorAll('.wx-btn[data-preset]').forEach((b) => b.classList.toggle('is-active', b.dataset.preset === D.ranges.main.preset));
-  document.querySelectorAll('.wx-arrow[data-dstep]').forEach((b) => { const m = D.ranges.main; b.disabled = +b.dataset.dstep < 0 ? !m.prev : !m.next; });
-  document.querySelectorAll('.wx-btn[data-rlen]').forEach((b) => b.classList.toggle('is-active', (p.rlen || 'all') === b.dataset.rlen));
-  document.querySelectorAll('.wx-arrow[data-rstep]').forEach((b) => { const w = D.rwindow; b.disabled = !w || (+b.dataset.rstep < 0 ? !w.prev : !w.next); });
-  const rf = document.getElementById('rosefield'); if (document.activeElement !== rf) rf.value = p.rosefield;
-  document.getElementById('stale').hidden = !(D.latest.age_min > 45);
-  if (S.at) document.getElementById('updated').textContent = 'Datos actualizados a las ' + new Date(S.at).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) + ' (hora de Chile). Se actualizan solos cada 5 minutos.';
-  const minT = D.readings.length ? D.readings[0].time_local.replace(' ', 'T') : '';
-  const maxT = wx.nowLocal().replace(' ', 'T');
-  document.querySelectorAll('.wx-date-input').forEach((el) => {
-    el.min = minT.slice(0, 10); el.max = maxT.slice(0, 10);
-    const v = D.ranges.main.preset === 'custom' ? (el.dataset.end === 'from' ? p.dfrom : p.dto) : D.ranges.main[el.dataset.end].slice(0, 10);
-    if (document.activeElement !== el) el.value = v || '';
-  });
-  // roses, charts, table
-  document.querySelectorAll('[data-rose]').forEach((el) => { if (!el.closest('[hidden]')) drawRose(el, el.dataset.rose); });
-  const xd = [wx.toMs(D.chartWindow.from), wx.toMs(D.chartWindow.to)];
-  document.querySelectorAll('[data-chart]').forEach((el) => {
-    const id = el.dataset.chart;
-    if (id === 'precip') drawBars(el, D.precipHourly, { strip: true });
-    else if (id === 'precip_day') drawBars(el, D.precipDays, { values: true });
-    else drawLine(el, D.chartRows, { ...CHARTS[id], xDomain: xd });
-  });
-  drawTable();
-}
+  if (!S.rows.length) return;
+  const last = S.rows[S.rows.length - 1], nowMs = toMs(nowLocal());
+  const age = Math.round((nowMs - toMs(last.time_local)) / 60000);
+  $('last').textContent = 'Última lectura ' + when(last.time_local);
+  $('stale').hidden = age <= 45;
+  $('stale').textContent = `Sin lecturas nuevas hace ${age} minutos.`;
+  if (CONFIG.stations) {
+    const box = $('stations');
+    box.hidden = false;
+    if (!box.children.length) CONFIG.stations.forEach((st) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.st = st.id; b.textContent = st.name; b.addEventListener('click', () => { S.station = st.id; S.off = 0; pick(); render(); }); box.append(b); });
+    [...box.children].forEach((b) => b.classList.toggle('on', b.dataset.st === S.station));
+  }
+  $('now').hidden = S.view !== 'now'; $('charts').hidden = S.view !== 'charts';
+  $('back').hidden = S.view !== 'charts';
+  $('title').textContent = S.view === 'charts' ? 'GRÁFICOS' : CONFIG.name;
 
-function setParams(p) { Object.assign(S.params, p); compute(); render(); }
+  if (S.view === 'now') {
+    const anc = anchorMs(), a = opStart(anc), day = rowsIn(a, anc);
+    const today = a === opStart(nowMs);
+    $('since').textContent = `desde las ${pad(OP_HOUR)}:00`;
+    $('dayTitle').textContent = (today ? 'Hoy' : 'Último día con datos, ' + dayLabel(a)) + `, desde las ${pad(OP_HOUR)}:00`;
+    const lastWith = (k) => { for (let i = S.rows.length - 1; i >= 0; i -= 1) if (S.rows[i][k] != null) return S.rows[i]; return null; };
+    const t = lastWith('temp_c'), w = lastWith('wind_avg_kmh'), p = lastWith('pressure_hpa'), hu = lastWith('rh_pct');
+    $('temp').innerHTML = t ? `${nf(t.temp_c)}<small>°C</small>` : '—';
+    $('feels').textContent = t && t.wind_chill_c != null ? nf(t.wind_chill_c) + ' °C' : '—';
+    const mx = extreme(day, 'temp_c', true), mn = extreme(day, 'temp_c', false);
+    $('tmax').textContent = mx ? nf(mx.temp_c) + '°' : '—'; $('tmaxt').textContent = mx ? hm(mx.time_local) : '';
+    $('tmin').textContent = mn ? nf(mn.temp_c) + '°' : '—'; $('tmint').textContent = mn ? hm(mn.time_local) : '';
+    drawCompass(w && w.wind_avg_kmh >= 1 ? w.wind_dir_deg : null);
+    $('wspd').innerHTML = w ? `${nf(w.wind_avg_kmh, 0)} <small>km/h</small>` : '—';
+    $('wgust').textContent = w && w.wind_gust_kmh != null ? nf(w.wind_gust_kmh) + ' km/h' : '—';
+    const g = extreme(day, 'wind_gust_kmh', true);
+    $('wmax').textContent = g ? `Ráfaga máx. del día ${nf(g.wind_gust_kmh)} km/h · ${hm(g.time_local)}` : '';
+    $('rain').innerHTML = `${nf(sum(day, 'precip_mm'))} <small>mm</small>`;
+    $('rh').innerHTML = hu ? `${nf(hu.rh_pct, 0)} <small>%</small>` : '—';
+    $('dew').textContent = hu && hu.dew_point_c != null ? 'rocío ' + nf(hu.dew_point_c) + ' °C' : '';
+    $('press').innerHTML = p ? `${nf(p.pressure_hpa, 0)} <small>hPa</small>` : '—';
+    // Pressure trend over the last 3 hours.
+    const before = p ? S.rows.filter((r) => r.pressure_hpa != null && toMs(r.time_local) <= toMs(p.time_local) - 3 * HOUR).pop() : null;
+    const ch = p && before ? p.pressure_hpa - before.pressure_hpa : null;
+    $('trend').innerHTML = ch == null ? '' : ch >= 1 ? '<span style="color: var(--up)">↑ subiendo</span>' : ch <= -1 ? '<span style="color: var(--down)">↓ bajando</span>' : '→ estable';
+    $('mt').textContent = mx && mn ? `${nf(mx.temp_c)}° / ${nf(mn.temp_c)}°` : '';
+    $('mw').textContent = g ? 'máx. ' + nf(g.wind_gust_kmh) : '';
+    tempChart($('mini-temp'), day, a, a + DAY - 60e3, 120);
+    windChart($('mini-wind'), day, a, a + DAY - 60e3, 120);
+  } else {
+    const r = period(), rows = rowsIn(r.a, r.b);
+    document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.p === S.preset));
+    $('prev').disabled = !r.prev; $('next').disabled = !r.next;
+    $('period').textContent = `${when(fromMs(r.a))} – ${r.next || toMs(nowLocal()) - r.b > 30 * 60e3 ? when(fromMs(r.b)) : 'ahora'}`;
+    const mx = extreme(rows, 'temp_c', true), mn = extreme(rows, 'temp_c', false), g = extreme(rows, 'wind_gust_kmh', true);
+    const lp = rows.filter((x) => x.pressure_hpa != null).pop();
+    $('ct').textContent = mx && mn ? `${nf(mx.temp_c)}° / ${nf(mn.temp_c)}°` : '';
+    $('cw').textContent = g ? `máx. ${nf(g.wind_gust_kmh)} km/h` : '';
+    $('cr').textContent = `total ${nf(sum(rows, 'precip_mm'))} mm`;
+    $('cp').textContent = lp ? `${nf(lp.pressure_hpa)} hPa` : '';
+    tempChart($('c-temp'), rows, r.a, r.end, 150);
+    windChart($('c-wind'), rows, r.a, r.end, 150);
+    rainChart($('c-rain'), rows, r.a, r.end, 110);
+    pressChart($('c-press'), rows, r.a, r.end, 120);
+  }
+}
 
 // ---------- Controls ----------
-document.querySelectorAll('.wx-btn[data-preset]').forEach((b) => b.addEventListener('click', () => setParams({ preset: b.dataset.preset, off: 0 })));
-// Arrows move the chosen period one step back or forward.
-document.querySelectorAll('.wx-arrow[data-dstep]').forEach((b) => b.addEventListener('click', () => setParams({ off: Math.max(0, (+S.params.off || 0) - (+b.dataset.dstep)) })));
-document.querySelectorAll('.wx-btn[data-rlen]').forEach((b) => b.addEventListener('click', () => setParams({ rlen: b.dataset.rlen, rwin: null })));
-// Rose arrows step one period back or forward.
-document.querySelectorAll('.wx-arrow[data-rstep]').forEach((b) => b.addEventListener('click', () => {
-  const w = D.rwindow;
-  if (!w || w.rlen === 'all') return;
-  const hours = w.rlen === 'obs' ? 24 : +w.rlen;
-  setParams({ rwin: wx.fromMs(wx.toMs(w.start) + (+b.dataset.rstep) * hours * 3600e3) });
-}));
-document.getElementById('rosefield').addEventListener('change', (e) => setParams({ rosefield: e.target.value }));
-document.querySelectorAll('.wx-sw').forEach((sw) => { sw.style.background = wx.BAND_COLORS[+sw.dataset.i]; });
-document.getElementById('more').addEventListener('click', () => { S.tableLimit += 300; drawTable(); });
-// Custom dates run midnight to midnight.
-document.querySelectorAll('.wx-date-input').forEach((el) => {
-  el.addEventListener('change', () => {
-    if (!(el.value && el.validity.valid)) return;
-    const m = D.ranges.main, p = S.params;
-    const dfrom = el.dataset.end === 'from' ? el.value : (m.preset === 'custom' && p.dfrom) || m.from.slice(0, 10);
-    const dto = el.dataset.end === 'to' ? el.value : (m.preset === 'custom' && p.dto) || m.to.slice(0, 10);
-    setParams({ preset: 'custom', dfrom, dto, off: 0 });
-  });
-});
-document.getElementById('csv').addEventListener('click', () => {
-  const cols = ['time_local','temp_c','dew_point_c','wind_chill_c','rh_pct','pressure_hpa','wind_avg_kmh','wind_gust_kmh','wind_dir_deg','dir_compass','precip_mm','precip_quality','source','note'];
-  const head = ['hora_local','temp_c','punto_rocio_c','sensacion_termica_c','hr_pct','presion_mb','viento_prom_kmh','rafaga_kmh','dir_grados','dir','precip_mm','calidad_precip','fuente','nota'];
-  const esc = (v) => { const t = v == null ? '' : String(v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-  const csv = [head.join(',')].concat(D.tableRows.map((r) => cols.map((c) => esc(c === 'source' ? (SRC[r[c]] || r[c]) : r[c])).join(','))).join('\n');
-  const r = D.ranges.main;
-  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a'); a.href = url; a.download = 'Chalet ' + r.from.slice(0, 10) + ' a ' + r.to.slice(0, 10) + '.csv';
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-});
+function show(view) { S.view = view; if (view === 'charts') { S.preset = 'day0'; S.off = 0; } render(); window.scrollTo(0, 0); }
+$('toCharts').addEventListener('click', () => { history.pushState({ v: 'charts' }, '', '#graficos'); show('charts'); });
+$('back').addEventListener('click', () => history.back());
+window.addEventListener('popstate', () => show(location.hash === '#graficos' ? 'charts' : 'now'));
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { S.preset = b.dataset.p; S.off = 0; render(); }));
+$('prev').addEventListener('click', () => { S.off += 1; render(); });
+$('next').addEventListener('click', () => { S.off = Math.max(0, S.off - 1); render(); });
+$('refresh').addEventListener('click', () => load(true));
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
 
 // ---------- Loading ----------
-function onData(json) {
-  const d = typeof json === 'string' ? JSON.parse(json) : json;
-  S.raw = d; S.at = d.at;
-  compute(); render();
-  document.getElementById('loading').hidden = true;
-}
-function onError(err) {
-  const l = document.getElementById('loading');
-  if (!S.raw) { l.hidden = false; l.textContent = 'No se pudieron cargar los datos. Revise la conexión y vuelva a abrir la app.'; }
-  else { const u = document.getElementById('updated'); if (u) { u.classList.add('tc-warn'); u.textContent = 'No se pudo actualizar; se muestran los datos anteriores.'; } }
-  console.error(err);
-}
-const DATA_URL = 'https://script.google.com/macros/s/AKfycbzpGYcqJc07MY6GpCTccg_uEDJ5-_uUlDhQQH9nAUpozxs1m2pdcrOPo4rnaPMT8xsy/exec?data=1';
-let loadBusy = false;
+let busy = false;
 function load() {
-  if (window.__MOCK__) { onData(window.__MOCK__); return; }
-  if (loadBusy) return;
-  loadBusy = true;
-  fetch(window.__DATA_URL__ || DATA_URL, { credentials: 'omit' })
-    .then((res) => { if (!res.ok) throw new Error('el servidor respondió ' + res.status); return res.text().then((t) => ({ t, offline: res.headers.get('X-Chalet-Cache') === '1' })); })
-    .then(({ t, offline }) => {
-      onData(t);
-      const u = document.getElementById('updated');
-      if (u) { u.classList.toggle('tc-warn', offline); if (offline) u.textContent = 'Sin conexión: se muestran los últimos datos guardados.'; }
+  if (busy) return;
+  busy = true;
+  fetch(DATA_URL, { credentials: 'omit' })
+    .then((res) => { if (!res.ok) throw new Error('el servidor respondió ' + res.status); return res.json(); })
+    .then((d) => {
+      const merge = (lists) => {
+        const byTime = new Map();
+        lists.forEach((l) => l.forEach((r) => byTime.set(r.time_local, r)));
+        return [...byTime.values()].map(cleanRow).filter(Boolean).sort((x, y) => (x.time_local < y.time_local ? -1 : 1));
+      };
+      if (CONFIG.stations) CONFIG.stations.forEach((st) => { S.all[st.id] = merge([parseSheet(d[st.id])]); });
+      else S.all._ = merge([parseConsole(d.cons), parseSheet(d.hist), parseSheet(d.live)]);
+      pick();
+      S.at = d.at;
+      $('loading').hidden = true;
+      render();
     })
-    .catch(onError)
-    .finally(() => { loadBusy = false; });
+    .catch((e) => {
+      console.error(e);
+      if (!S.rows.length) $('loading').textContent = 'No se pudieron cargar los datos. Revise la conexión y vuelva a abrir la app.';
+    })
+    .finally(() => { busy = false; });
 }
-window.addEventListener('online', () => load());
+if (location.hash === '#graficos') S.view = 'charts';
 load();
 setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
-// Catch up right away when the tab comes back into view.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && (!S.at || Date.now() - new Date(S.at).getTime() > 60 * 1000)) load(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker', e)));
